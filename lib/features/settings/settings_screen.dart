@@ -1,9 +1,15 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../app/router.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/models/storage_image_size.dart';
@@ -41,9 +47,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.dispose();
   }
 
-  static const String _repoUrl = 'https://github.com/iodn/tap-ducky';
-  static const String _issuesUrl = 'https://github.com/iodn/tap-ducky/issues';
-  static const String _liberapayUrl = 'https://liberapay.com/KaijinLab/donate';
+  static String _repoUrl = 'https://github.com/iodn/tap-ducky';
+  static String _issuesUrl = 'https://github.com/iodn/tap-ducky/issues';
+  static String _liberapayUrl = 'https://liberapay.com/KaijinLab/donate';
 
   Future<void> _launchUrl(BuildContext context, String url) async {
     try {
@@ -53,7 +59,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('No browser available'),
+            content: Text(AppLocalizations.of(context)!.noBrowser),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -65,7 +71,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to open: $e'),
+          content: Text(uiText(context, 'Failed to open: $e')),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -77,11 +83,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset general preferences?'),
-        content: const Text('Restore the theme, execution, and session preferences to their defaults.'),
+        title: Text(uiText(context, 'Reset general preferences?')),
+        content: Text(
+          uiText(
+            context,
+            'Restore the theme, execution, and session preferences to their defaults.',
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Reset')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(AppLocalizations.of(context)!.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(uiText(context, 'Reset')),
+          ),
         ],
       ),
     );
@@ -92,11 +109,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (!context.mounted || !updated) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('General preferences reset')),
+      SnackBar(content: Text(uiText(context, 'General preferences reset'))),
     );
   }
 
-  Future<bool> _applySetting(BuildContext context, Future<void> Function() update) async {
+  Future<bool> _applySetting(
+    BuildContext context,
+    Future<void> Function() update,
+  ) async {
     try {
       await update();
       return true;
@@ -104,7 +124,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Could not apply the change. Try again.')));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                uiText(context, 'Could not apply the change. Try again.'),
+              ),
+            ),
+          );
       }
       return false;
     }
@@ -120,25 +146,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final groups = _settingsGroups(s, hid, model, dynamicColors);
     final query = _query.trim().toLowerCase();
     final matches = query.isEmpty
-        ? const <_SettingsDestination>[]
+        ? <_SettingsDestination>[]
         : groups
-            .expand((group) => group.destinations)
-            .where((destination) => destination.matches(query))
-            .toList();
+              .expand((group) => group.destinations)
+              .where((destination) => destination.matches(query))
+              .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(AppLocalizations.of(context)!.settings),
         actions: [
           IconButton(
-            tooltip: 'Device',
-            onPressed: () => context.push(const DeviceRoute().location),
-            icon: const Icon(Icons.phone_android),
+            tooltip: AppLocalizations.of(context)!.device,
+            onPressed: () => context.push(DeviceRoute().location),
+            icon: Icon(Icons.phone_android),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _SettingsSearchField(
             controller: _searchCtrl,
@@ -149,18 +175,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               setState(() => _query = '');
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           if (query.isEmpty)
             for (final group in groups) ...[
               _SettingsGroupCard(group: group),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
             ]
           else if (matches.isEmpty)
             _SettingsEmptyResult(query: _query)
           else
-            _SettingsGroupCard(
-              group: _SettingsGroup('Results', matches),
-            ),
+            _SettingsGroupCard(group: _SettingsGroup('Results', matches)),
         ],
       ),
     );
@@ -174,11 +198,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   ) {
     final appearance = _SettingsDestination(
       icon: Icons.palette_outlined,
-      title: 'Appearance',
+      title: AppLocalizations.of(context)!.appearance,
       subtitle: s == null
           ? 'Theme and colors'
           : '${_getThemeName(s.themeMode)} · ${dynamicColors ? 'Dynamic color' : 'Static colors'}',
-      keywords: const [
+      keywords: [
         'theme',
         'dark',
         'light',
@@ -189,15 +213,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
       builder: _appearancePage,
     );
+    final language = _SettingsDestination(
+      icon: Icons.language,
+      title: AppLocalizations.of(context)!.language,
+      subtitle: _getLanguageName(s?.localeCode),
+      keywords: [
+        'language',
+        'locale',
+        'system default',
+        'english',
+        'chinese',
+        '简体中文',
+        '中文',
+      ],
+      builder: _languagePage,
+    );
     final aiDraft = _SettingsDestination(
       icon: Icons.auto_awesome_outlined,
-      title: 'AI Drafting',
+      title: uiText(context, 'AI Drafting'),
       subtitle: switch (model?.state) {
         'ready' => model?.name ?? 'Local model ready',
         'missing' => 'No local model selected',
         _ => 'Offline DuckyScript drafting',
       },
-      keywords: const [
+      keywords: [
         'ai',
         'draft',
         'model',
@@ -210,9 +249,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final execution = _SettingsDestination(
       icon: Icons.keyboard_outlined,
-      title: 'Execution & Typing',
-      subtitle: 'Script pauses, keyboard timing, and reliability',
-      keywords: const [
+      title: uiText(context, 'Execution & Typing'),
+      subtitle: uiText(
+        context,
+        'Script pauses, keyboard timing, and reliability',
+      ),
+      keywords: [
         'execution',
         'typing',
         'speed',
@@ -228,13 +270,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final usb = _SettingsDestination(
       icon: Icons.usb,
-      title: 'USB & HID',
+      title: uiText(context, 'USB & HID'),
       subtitle: hid.usbRestoring
           ? 'Restoring USB…'
           : hid.sessionArmed
-              ? 'Session armed'
-              : 'Session disarmed',
-      keywords: const [
+          ? 'Session armed'
+          : 'Session disarmed',
+      keywords: [
         'usb',
         'hid',
         'gadget',
@@ -253,11 +295,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final bluetooth = _SettingsDestination(
       icon: Icons.bluetooth,
-      title: 'Bluetooth device',
+      title: uiText(context, 'Bluetooth device'),
       subtitle: s == null
           ? 'Advertised name'
           : 'Advertised as ${s.bleAdvertisedName}',
-      keywords: const [
+      keywords: [
         'bluetooth',
         'ble',
         'name',
@@ -271,9 +313,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final storage = _SettingsDestination(
       icon: Icons.sd_storage_outlined,
-      title: 'USB storage',
-      subtitle: 'Image size and loot',
-      keywords: const [
+      title: uiText(context, 'USB storage'),
+      subtitle: uiText(context, 'Image size and loot'),
+      keywords: [
         'storage',
         'usb',
         'fat16',
@@ -289,30 +331,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final advanced = _SettingsDestination(
       icon: Icons.tune,
-      title: 'Advanced',
-      subtitle: 'Presets, hotkeys, and dial shortcuts',
-      keywords: const [
-        'advanced',
-        'hotkey',
-        'preset',
-        'dial',
-        'shortcut',
-      ],
-      onTap: (context) =>
-          context.push(const AdvancedSettingsRoute().location),
+      title: AppLocalizations.of(context)!.advanced,
+      subtitle: uiText(context, 'Presets, hotkeys, and dial shortcuts'),
+      keywords: ['advanced', 'hotkey', 'preset', 'dial', 'shortcut'],
+      onTap: (context) => context.push(AdvancedSettingsRoute().location),
     );
     final store = _SettingsDestination(
       icon: Icons.storefront_outlined,
-      title: 'Payload Store',
-      subtitle: 'Browse GitHub payload repositories',
-      keywords: const ['store', 'github', 'payload', 'import', 'repository'],
-      onTap: (context) => context.push(const PayloadsStoreRoute().location),
+      title: uiText(context, 'Payload Store'),
+      subtitle: uiText(context, 'Browse GitHub payload repositories'),
+      keywords: ['store', 'github', 'payload', 'import', 'repository'],
+      onTap: (context) => context.push(PayloadsStoreRoute().location),
     );
     final scriptReference = _SettingsDestination(
       icon: Icons.menu_book_outlined,
-      title: 'DuckyScript reference',
-      subtitle: 'DuckyScript 3.0 commands and variables',
-      keywords: const [
+      title: uiText(context, 'DuckyScript reference'),
+      subtitle: uiText(context, 'DuckyScript 3.0 commands and variables'),
+      keywords: [
         'script',
         'syntax',
         'commands',
@@ -323,30 +358,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         '3.0',
         'reference',
       ],
-      onTap: (context) => showConfigurationPage<void>(
-        context,
-        (_) => const ScriptReferenceScreen(),
-      ),
+      onTap: (context) =>
+          showConfigurationPage<void>(context, (_) => ScriptReferenceScreen()),
     );
     final updates = _SettingsDestination(
       icon: Icons.system_update_outlined,
-      title: 'App updates',
-      subtitle: 'GitHub releases and update notifications',
-      keywords: const ['update', 'version', 'install', 'release', 'notifications'],
-      onTap: (context) => context.push(const AppUpdatesRoute().location),
+      title: uiText(context, 'App updates'),
+      subtitle: uiText(context, 'GitHub releases and update notifications'),
+      keywords: ['update', 'version', 'install', 'release', 'notifications'],
+      onTap: (context) => context.push(AppUpdatesRoute().location),
     );
     final about = _SettingsDestination(
       icon: Icons.info_outline,
-      title: 'About TapDucky',
-      subtitle: 'Version, licenses, repository',
-      keywords: const ['about', 'version', 'license', 'repo', 'github', 'app'],
+      title: uiText(context, 'About TapDucky'),
+      subtitle: uiText(context, 'Version, licenses, repository'),
+      keywords: ['about', 'version', 'license', 'repo', 'github', 'app'],
       builder: _aboutPage,
     );
     final support = _SettingsDestination(
       icon: Icons.volunteer_activism_outlined,
-      title: 'Support the Project',
-      subtitle: 'Donate or star the repository',
-      keywords: const [
+      title: uiText(context, 'Support the Project'),
+      subtitle: uiText(context, 'Donate or star the repository'),
+      keywords: [
         'support',
         'donate',
         'donation',
@@ -359,9 +392,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final reset = _SettingsDestination(
       icon: Icons.restart_alt,
-      title: 'Reset general preferences',
-      subtitle: 'Restore the theme, execution, and session preferences',
-      keywords: const ['reset', 'default', 'erase', 'restore'],
+      title: uiText(context, 'Reset general preferences'),
+      subtitle: uiText(
+        context,
+        'Restore the theme, execution, and session preferences',
+      ),
+      keywords: ['reset', 'default', 'erase', 'restore'],
       danger: true,
       onTap: (context) => _confirmResetAll(context, ref),
     );
@@ -369,6 +405,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return [
       _SettingsGroup('Personalize', [
         appearance,
+        language,
         if (model == null || model.state != 'unsupported') aiDraft,
       ]),
       _SettingsGroup('Keyboard & USB', [execution, usb, storage, advanced]),
@@ -383,8 +420,73 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = async.value;
     if (s == null) return _SettingsLoading(error: async.error);
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      padding: EdgeInsets.only(top: 8, bottom: 24),
       children: [_buildAppearanceSection(context, ref, s.themeMode)],
+    );
+  }
+
+  Widget _languagePage(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(appSettingsControllerProvider);
+    final settings = async.value;
+    if (settings == null) return _SettingsLoading(error: async.error);
+
+    final l10n = AppLocalizations.of(context)!;
+    final controller = ref.read(appSettingsControllerProvider.notifier);
+    final colors = Theme.of(context).colorScheme;
+    return ListView(
+      padding: EdgeInsets.only(top: 8, bottom: 24),
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: SectionCard(
+            title: l10n.language,
+            leading: Icon(Icons.language, color: colors.primary),
+            child: Column(
+              children: [
+                RadioListTile<String>(
+                  value: 'system',
+                  groupValue: settings.localeCode,
+                  title: Text(l10n.systemDefault),
+                  onChanged: (value) {
+                    if (value != null) {
+                      _applySetting(
+                        context,
+                        () => controller.setLocaleCode(value),
+                      );
+                    }
+                  },
+                ),
+                RadioListTile<String>(
+                  value: 'zh',
+                  groupValue: settings.localeCode,
+                  title: Text(l10n.simplifiedChinese),
+                  onChanged: (value) {
+                    if (value != null) {
+                      _applySetting(
+                        context,
+                        () => controller.setLocaleCode(value),
+                      );
+                    }
+                  },
+                ),
+                RadioListTile<String>(
+                  value: 'en',
+                  groupValue: settings.localeCode,
+                  title: Text(l10n.englishLanguage),
+                  onChanged: (value) {
+                    if (value != null) {
+                      _applySetting(
+                        context,
+                        () => controller.setLocaleCode(value),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -393,10 +495,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = async.value;
     if (s == null) return _SettingsLoading(error: async.error);
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      padding: EdgeInsets.only(top: 8, bottom: 24),
       children: [
         _buildExecutionSection(context, ref, s),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         _buildStealthSection(context, ref, s),
       ],
     );
@@ -404,17 +506,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _aiDraftPage(BuildContext context, WidgetRef ref) {
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
-      children: const [LocalDraftSettings()],
+      padding: EdgeInsets.only(top: 8, bottom: 24),
+      children: [LocalDraftSettings()],
     );
   }
 
   Widget _usbPage(BuildContext context, WidgetRef ref) {
-    return const UsbHidSettings();
+    return UsbHidSettings();
   }
 
   Widget _bluetoothPage(BuildContext context, WidgetRef ref) {
-    return const BluetoothSettings();
+    return BluetoothSettings();
   }
 
   Widget _storagePage(BuildContext context, WidgetRef ref) {
@@ -426,49 +528,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final sizeSummary = failed
         ? 'Unavailable'
         : storage == null
-            ? 'Loading…'
-            : formatByteCount(configured);
+        ? 'Loading…'
+        : formatByteCount(configured);
     final currentSummary = failed
         ? 'Could not load'
         : storage == null
-            ? 'Loading…'
-            : !storage.exists
-                ? 'Not created'
-                : !storage.readable
-                    ? 'Unreadable'
-                    : '${formatByteCount(storage.totalBytes)} · '
-                        '${storage.fileCount} '
-                        '${storage.fileCount == 1 ? 'file' : 'files'}'
-                        '${storage.truncated ? ' · partial' : ''}'
-                        '${storage.totalBytes != configured ? ' · format to apply' : ''}';
+        ? 'Loading…'
+        : !storage.exists
+        ? 'Not created'
+        : !storage.readable
+        ? 'Unreadable'
+        : '${formatByteCount(storage.totalBytes)} · '
+              '${storage.fileCount} '
+              '${storage.fileCount == 1 ? 'file' : 'files'}'
+              '${storage.truncated ? ' · partial' : ''}'
+              '${storage.totalBytes != configured ? ' · format to apply' : ''}';
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       children: [
         Card(
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.sd_storage_outlined),
-                title: const Text('Image size'),
+                leading: Icon(Icons.sd_storage_outlined),
+                title: Text(uiText(context, 'Image size')),
                 subtitle: Text(sizeSummary),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(Icons.chevron_right),
                 onTap: storage == null
                     ? null
                     : () => _pickStorageSize(ref, configured),
               ),
-              const Divider(height: 1),
+              Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.folder_open_outlined),
-                title: const Text('Current image'),
+                leading: Icon(Icons.folder_open_outlined),
+                title: Text(uiText(context, 'Current image')),
                 subtitle: Text(currentSummary),
-                trailing: Icon(
-                  failed ? Icons.refresh : Icons.chevron_right,
-                ),
+                trailing: Icon(failed ? Icons.refresh : Icons.chevron_right),
                 onTap: failed
                     ? () => ref
-                        .read(storageLootControllerProvider.notifier)
-                        .refresh()
-                    : () => context.push(const StorageLootRoute().location),
+                          .read(storageLootControllerProvider.notifier)
+                          .refresh()
+                    : () => context.push(StorageLootRoute().location),
               ),
             ],
           ),
@@ -481,7 +581,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selected = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Image size'),
+        title: Text(uiText(context, 'Image size')),
         children: [
           for (final size in storageImageSizePresets)
             SimpleDialogOption(
@@ -489,7 +589,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Row(
                 children: [
                   Expanded(child: Text(formatByteCount(size))),
-                  if (size == configured) const Icon(Icons.check, size: 20),
+                  if (size == configured) Icon(Icons.check, size: 20),
                 ],
               ),
             ),
@@ -508,21 +608,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!mounted) return;
     if (!saved) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save the image size')),
+        SnackBar(
+          content: Text(uiText(context, 'Could not save the image size')),
+        ),
       );
     }
   }
 
   Widget _aboutPage(BuildContext context, WidgetRef ref) {
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      padding: EdgeInsets.only(top: 8, bottom: 24),
       children: [_buildAboutSection(context)],
     );
   }
 
   Widget _supportPage(BuildContext context, WidgetRef ref) {
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      padding: EdgeInsets.only(top: 8, bottom: 24),
       children: [_buildDonationsSection(context, ref)],
     );
   }
@@ -532,18 +634,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final cs = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: SectionCard(
-        title: 'Support Development',
+        title: uiText(context, 'Support Development'),
         leading: Icon(Icons.volunteer_activism_rounded, color: cs.primary),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -552,12 +654,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: cs.outlineVariant.withOpacity(0.3),
-                  ),
+                  border: Border.all(color: cs.outlineVariant.withOpacity(0.3)),
                 ),
                 child: Text(
-                  'No ads, no tracking, no locked features. Your support keeps this Rubber Ducky alternative independent and freely available to penetration testers worldwide.',
+                  uiText(
+                    context,
+                    'No ads, no tracking, no locked features. Your support keeps this Rubber Ducky alternative independent and freely available to penetration testers worldwide.',
+                  ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSecondaryContainer,
                     fontWeight: FontWeight.w600,
@@ -565,50 +668,61 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: () => _openDonationSheet(context),
-                      icon: const Icon(Icons.favorite_rounded),
-                      label: const Text('Donate'),
+                      icon: Icon(Icons.favorite_rounded),
+                      label: Text(AppLocalizations.of(context)!.donate),
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _launchUrl(context, 'https://github.com/iodn/tap-ducky'),
+                      onPressed: () => _launchUrl(
+                        context,
+                        'https://github.com/iodn/tap-ducky',
+                      ),
                       onLongPress: () => _copyToClipboard(
                         context,
                         text: 'https://github.com/iodn/tap-ducky',
-                        message: 'Repository link copied',
+                        message: uiText(context, 'Repository link copied'),
                       ),
-                      icon: const Icon(Icons.star_border_rounded),
-                      label: const Text('Star Repo'),
+                      icon: Icon(Icons.star_border_rounded),
+                      label: Text(AppLocalizations.of(context)!.starRepo),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              const Wrap(
+              SizedBox(height: 12),
+              Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   SupportPill(
-                      icon: Icons.lock_outline_rounded, label: 'Local-only'),
+                    icon: Icons.lock_outline_rounded,
+                    label: uiText(context, 'Local-only'),
+                  ),
                   SupportPill(
-                      icon: Icons.shield_outlined, label: 'No tracking'),
+                    icon: Icons.shield_outlined,
+                    label: uiText(context, 'No tracking'),
+                  ),
                   SupportPill(
-                      icon: Icons.speed_rounded, label: 'Lightweight'),
+                    icon: Icons.speed_rounded,
+                    label: uiText(context, 'Lightweight'),
+                  ),
                   SupportPill(
-                      icon: Icons.code_rounded, label: 'Open-source'),
+                    icon: Icons.code_rounded,
+                    label: uiText(context, 'Open-source'),
+                  ),
                 ],
               ),
             ],
@@ -619,22 +733,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildAppearanceSection(
-      BuildContext context, WidgetRef ref, ThemeMode mode) {
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode mode,
+  ) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: SectionCard(
-        title: 'Appearance',
+        title: AppLocalizations.of(context)!.appearance,
         leading: Icon(Icons.palette_outlined, color: cs.primary),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -648,7 +765,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: cs.primary,
                         shape: BoxShape.circle,
@@ -659,7 +776,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: cs.onPrimary,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,7 +788,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               color: cs.onPrimaryContainer,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Text(
                             _getThemeDescription(mode),
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -684,33 +801,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: _ThemeCard(
                       icon: Icons.auto_awesome_rounded,
-                      label: 'Auto',
+                      label: uiText(context, 'Auto'),
                       isSelected: mode == ThemeMode.system,
                       onTap: () => _changeTheme(ref, ThemeMode.system),
                       theme: theme,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: _ThemeCard(
                       icon: Icons.light_mode_rounded,
-                      label: 'Light',
+                      label: uiText(context, 'Light'),
                       isSelected: mode == ThemeMode.light,
                       onTap: () => _changeTheme(ref, ThemeMode.light),
                       theme: theme,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: _ThemeCard(
                       icon: Icons.dark_mode_rounded,
-                      label: 'Dark',
+                      label: uiText(context, 'Dark'),
                       isSelected: mode == ThemeMode.dark,
                       onTap: () => _changeTheme(ref, ThemeMode.dark),
                       theme: theme,
@@ -718,22 +835,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-             DynamicColorsTile(),
-             const SizedBox(height: 12),
-             Container(
-                padding: const EdgeInsets.all(10),
+              SizedBox(height: 12),
+              DynamicColorsTile(),
+              SizedBox(height: 12),
+              Container(
+                padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(10),
-                  border:
-                      Border.all(color: cs.outlineVariant.withOpacity(0.3)),
+                  border: Border.all(color: cs.outlineVariant.withOpacity(0.3)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.lightbulb_outline, size: 16, color: cs.primary),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _getThemeHint(mode),
@@ -762,20 +878,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionCard(
-            title: 'Timing',
+            title: uiText(context, 'Timing'),
             leading: Icon(Icons.timer_outlined, color: colors.primary),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _ExecutionSlider(
-                    title: 'Script pauses',
+                    title: uiText(context, 'Script pauses'),
                     summary: 'Scales delays written in the script. At 2×, a 1-second pause takes 2 seconds.',
                     value: settings.delayMultiplier,
                     min: 0.1,
@@ -784,24 +900,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     format: (value) => '${value.toStringAsFixed(2)}×',
                     onChanged: controller.setDelayMultiplier,
                   ),
-                  const Divider(),
+                  Divider(),
                   _ExecutionSlider(
-                    title: 'Keyboard timing',
+                    title: uiText(context, 'Keyboard timing'),
                     summary: 'Adjusts key hold time and the gap between USB key reports. Higher values give the host more time.',
                     value: settings.typingSpeedFactor,
                     min: 0.1,
                     max: 10,
                     divisions: 99,
                     format: (value) => '${value.toStringAsFixed(2)}×',
-                    onChanged: (value) => _applySetting(context, () => controller.setTypingSpeedFactor(value)),
+                    onChanged: (value) => _applySetting(
+                      context,
+                      () => controller.setTypingSpeedFactor(value),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
-            title: 'Execution',
+            title: AppLocalizations.of(context)!.execution,
             leading: Icon(Icons.play_arrow_outlined, color: colors.primary),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -809,51 +928,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SwitchListTile(
                   value: settings.enableLogging,
                   onChanged: controller.setEnableLogging,
-                  title: const Text('Save execution history'),
+                  title: Text(uiText(context, 'Save execution history')),
                 ),
                 SwitchListTile(
                   value: settings.keepScreenOn,
-                  onChanged: (value) => _applySetting(context, () => controller.setKeepScreenOn(value)),
-                  title: const Text('Keep screen on'),
-                  subtitle: const Text('While TapDucky is open'),
+                  onChanged: (value) => _applySetting(
+                    context,
+                    () => controller.setKeepScreenOn(value),
+                  ),
+                  title: Text(AppLocalizations.of(context)!.keepScreenOn),
+                  subtitle: Text(uiText(context, 'While TapDucky is open')),
                 ),
                 ExpansionTile(
-                  leading: const Icon(Icons.tune),
-                  title: const Text('Keyboard reliability'),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  leading: Icon(Icons.tune),
+                  title: Text(uiText(context, 'Keyboard reliability')),
+                  childrenPadding: EdgeInsets.fromLTRB(16, 4, 16, 12),
                   expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _ExecutionSlider(
-                      title: 'Direct USB report wait',
+                      title: uiText(context, 'Direct USB report wait'),
                       summary: 'How long raw keyboard and media controls wait for USB.',
                       value: settings.hidGraceWindowMs.toDouble(),
                       min: 0,
                       max: 5000,
                       divisions: 50,
                       format: (value) => '${value.round()} ms',
-                      onChanged: (value) => _applySetting(context, () => controller.setHidGraceWindowMs(value.round())),
+                      onChanged: (value) => _applySetting(
+                        context,
+                        () => controller.setHidGraceWindowMs(value.round()),
+                      ),
                     ),
-                    const Text('Unsupported characters'),
+                    Text(uiText(context, 'Unsupported characters')),
                     DropdownButton<String>(
                       value: settings.unicodeFallbackMode,
                       isExpanded: true,
-                      items: const [
-                        DropdownMenuItem(value: 'warn', child: Text('Skip and log a warning')),
-                        DropdownMenuItem(value: 'skip', child: Text('Skip')),
-                        DropdownMenuItem(value: 'ascii', child: Text('Use nearest ASCII character')),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'warn',
+                          child: Text(
+                            uiText(context, 'Skip and log a warning'),
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'skip',
+                          child: Text(uiText(context, 'Skip')),
+                        ),
+                        DropdownMenuItem(
+                          value: 'ascii',
+                          child: Text(
+                            uiText(context, 'Use nearest ASCII character'),
+                          ),
+                        ),
                       ],
                       onChanged: (value) {
                         if (value != null) {
-                          _applySetting(context, () => controller.setUnicodeFallbackMode(value));
+                          _applySetting(
+                            context,
+                            () => controller.setUnicodeFallbackMode(value),
+                          );
                         }
                       },
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       value: settings.riskyFastMode,
-                      onChanged: (value) => _applySetting(context, () => controller.setRiskyFastMode(value)),
-                      title: const Text('Allow shorter key timings'),
-                      subtitle: const Text('May cause missed or stuck keys.'),
+                      onChanged: (value) => _applySetting(
+                        context,
+                        () => controller.setRiskyFastMode(value),
+                      ),
+                      title: Text(uiText(context, 'Allow shorter key timings')),
+                      subtitle: Text(
+                        uiText(context, 'May cause missed or stuck keys.'),
+                      ),
                     ),
                   ],
                 ),
@@ -863,8 +1009,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed: () => _applySetting(context, controller.resetExecutionDefaults),
-              child: const Text('Reset execution settings'),
+              onPressed: () =>
+                  _applySetting(context, controller.resetExecutionDefaults),
+              child: Text(uiText(context, 'Reset execution settings')),
             ),
           ),
         ],
@@ -873,16 +1020,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildStealthSection(
-      BuildContext context, WidgetRef ref, AppSettings s) {
+    BuildContext context,
+    WidgetRef ref,
+    AppSettings s,
+  ) {
     final cs = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: SectionCard(
-        title: 'Hidden execution',
+        title: uiText(context, 'Hidden execution'),
         leading: Icon(Icons.visibility_off, color: cs.primary),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -892,26 +1042,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onChanged: (v) => ref
                     .read(appSettingsControllerProvider.notifier)
                     .setHiddenExecution(v),
-                title: const Text('Allow hidden execution'),
+                title: Text(uiText(context, 'Allow hidden execution')),
                 subtitle: Text(
-                  s.hiddenExecution
-                      ? 'Scheduled payloads and dial shortcuts can run while the app is in the background.'
-                      : 'Scheduled payloads and dial shortcuts run only while the app is open.',
+                  uiText(
+                    context,
+                    s.hiddenExecution
+                        ? 'Scheduled payloads and dial shortcuts can run while the app is in the background.'
+                        : 'Scheduled payloads and dial shortcuts run only while the app is open.',
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline,
-                      size: 16, color: cs.onSurfaceVariant),
-                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Applies to automatic runs from schedules and dial shortcuts. '
-                      'Manual execution always works, and "Keep screen on" is a separate setting.',
+                      uiText(
+                        context,
+                        'Applies to automatic runs from schedules and dial shortcuts. '
+                        'Manual execution always works, and "Keep screen on" is a separate setting.',
+                      ),
                       style: TextStyle(
-                          fontSize: 12, color: cs.onSurfaceVariant),
+                        fontSize: 12,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -928,9 +1089,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final cs = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: SectionCard(
-        title: 'About',
+        title: AppLocalizations.of(context)!.about,
         leading: Icon(Icons.info_outline, color: cs.primary),
         child: Column(
           children: [
@@ -938,41 +1099,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               future: PackageInfo.fromPlatform(),
               builder: (context, snapshot) {
                 final info = snapshot.data;
-                final version =
-                    info == null ? '—' : '${info.version}+${info.buildNumber}';
+                final version = info == null
+                    ? '—'
+                    : '${info.version}+${info.buildNumber}';
                 return ListTile(
-                  leading: const Icon(Icons.apps),
-                  title: const Text('TapDucky - KaijinLab Inc.'),
-                  subtitle: Text('Version $version'),
-                  trailing: const Icon(Icons.chevron_right),
+                  leading: Icon(Icons.apps),
+                  title: Text(uiText(context, 'TapDucky - KaijinLab Inc.')),
+                  subtitle: Text(uiText(context, 'Version $version')),
+                  trailing: Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => AboutScreen(repoUrl: _repoUrl, issuesUrl: _issuesUrl, liberapayUrl: _liberapayUrl),
+                        builder: (context) => AboutScreen(
+                          repoUrl: _repoUrl,
+                          issuesUrl: _issuesUrl,
+                          liberapayUrl: _liberapayUrl,
+                        ),
                       ),
                     );
                   },
                 );
               },
             ),
-            const Divider(height: 1),
+            Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.gavel),
-              title: const Text('Licenses'),
-              subtitle: const Text('Open source licenses'),
-              trailing: const Icon(Icons.chevron_right),
+              leading: Icon(Icons.gavel),
+              title: Text(AppLocalizations.of(context)!.licenses),
+              subtitle: Text(AppLocalizations.of(context)!.openSourceLicenses),
+              trailing: Icon(Icons.chevron_right),
               onTap: () {
                 showLicensePage(
                   context: context,
                   applicationName: 'TapDucky',
                   applicationVersion: 'by KaijinLab Inc.',
                   applicationIcon: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Icon(
-                      Icons.security,
-                      size: 48,
-                      color: cs.primary,
-                    ),
+                    padding: EdgeInsets.all(16),
+                    child: Icon(Icons.security, size: 48, color: cs.primary),
                   ),
                 );
               },
@@ -997,6 +1159,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       case ThemeMode.dark:
         return 'Dark Theme';
     }
+  }
+
+  String _getLanguageName(String? localeCode) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (localeCode) {
+      'zh' => l10n.simplifiedChinese,
+      'en' => l10n.englishLanguage,
+      _ => l10n.systemDefault,
+    };
   }
 
   IconData _getThemeIcon(ThemeMode mode) {
@@ -1038,7 +1209,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (ctx) {
@@ -1064,9 +1235,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(uiText(context, message))));
     HapticFeedback.selectionClick();
   }
 }
@@ -1146,8 +1316,8 @@ class _ThemeCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(
           color: isSelected
               ? cs.primaryContainer.withOpacity(0.7)
@@ -1164,7 +1334,7 @@ class _ThemeCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: isSelected ? cs.primary : cs.surfaceContainerHighest,
                 shape: BoxShape.circle,
@@ -1175,22 +1345,17 @@ class _ThemeCard extends StatelessWidget {
                 color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               label,
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color:
-                    isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+                color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
               ),
             ),
             if (isSelected) ...[
-              const SizedBox(height: 4),
-              Icon(
-                Icons.check_circle,
-                size: 16,
-                color: cs.primary,
-              ),
+              SizedBox(height: 4),
+              Icon(Icons.check_circle, size: 16, color: cs.primary),
             ],
           ],
         ),
@@ -1243,7 +1408,7 @@ class _SettingsGroupCard extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < group.destinations.length; i++) ...[
-            if (i > 0) const Divider(height: 1),
+            if (i > 0) Divider(height: 1),
             _SettingsDestinationTile(destination: group.destinations[i]),
           ],
         ],
@@ -1267,10 +1432,8 @@ class _SettingsDestinationTile extends StatelessWidget {
     if (builder == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _SettingsCategoryPage(
-          title: destination.title,
-          builder: builder,
-        ),
+        builder: (_) =>
+            _SettingsCategoryPage(title: destination.title, builder: builder),
       ),
     );
   }
@@ -1279,13 +1442,15 @@ class _SettingsDestinationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final accent = destination.danger ? cs.error : cs.primary;
-    final accentContainer =
-        destination.danger ? cs.errorContainer : cs.primaryContainer;
-    final onAccentContainer =
-        destination.danger ? cs.onErrorContainer : cs.onPrimaryContainer;
+    final accentContainer = destination.danger
+        ? cs.errorContainer
+        : cs.primaryContainer;
+    final onAccentContainer = destination.danger
+        ? cs.onErrorContainer
+        : cs.onPrimaryContainer;
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       leading: Container(
         width: 40,
@@ -1350,13 +1515,13 @@ class _SettingsSearchField extends StatelessWidget {
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Search settings',
-        prefixIcon: const Icon(Icons.search),
+        hintText: uiText(context, 'Search settings'),
+        prefixIcon: Icon(Icons.search),
         suffixIcon: query.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
-                icon: const Icon(Icons.close),
+                tooltip: uiText(context, 'Clear search'),
+                icon: Icon(Icons.close),
                 onPressed: onClear,
               ),
         filled: true,
@@ -1365,10 +1530,7 @@ class _SettingsSearchField extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -1384,21 +1546,24 @@ class _SettingsEmptyResult extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 48),
       child: Column(
         children: [
           Icon(Icons.search_off, size: 42, color: cs.onSurfaceVariant),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
-            'No settings match “$query”',
+            uiText(context, 'No settings match “$query”'),
             textAlign: TextAlign.center,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
-            'Try “theme”, “speed”, “model”, “USB”, or “license”.',
+            uiText(
+              context,
+              'Try “theme”, “speed”, “model”, “USB”, or “license”.',
+            ),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
@@ -1418,13 +1583,13 @@ class _SettingsLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (error == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator());
     }
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Text(
-          'Failed to load settings: $error',
+          uiText(context, 'Failed to load settings: $error'),
           textAlign: TextAlign.center,
         ),
       ),

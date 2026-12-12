@@ -1,7 +1,13 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:async';
+
+import '../../l10n/app_localizations.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../app/router.dart';
 import '../../data/models/execution_group.dart';
 import '../../data/models/payload.dart';
@@ -31,7 +37,8 @@ class ExecuteScreen extends ConsumerStatefulWidget {
   ConsumerState<ExecuteScreen> createState() => _ExecuteScreenState();
 }
 
-class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTickerProviderStateMixin {
+class _ExecuteScreenState extends ConsumerState<ExecuteScreen>
+    with SingleTickerProviderStateMixin {
   final _rawCtrl = DuckyScriptEditingController();
   final _parameterControllers = <String, Map<String, TextEditingController>>{};
   late TabController _tabController;
@@ -67,80 +74,94 @@ class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTicker
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Execute'),
+        title: Text(AppLocalizations.of(context)!.execute),
         actions: [
           if (exec.isRunning)
             IconButton(
-              tooltip: 'Panic Stop',
-              onPressed: () => ref.read(executionControllerProvider.notifier).panicStop(),
-              icon: const Icon(Icons.warning_amber_rounded),
+              tooltip: AppLocalizations.of(context)!.panicStop,
+              onPressed: () =>
+                  ref.read(executionControllerProvider.notifier).panicStop(),
+              icon: Icon(Icons.warning_amber_rounded),
               color: Theme.of(context).colorScheme.error,
             ),
           logsAsync.when(
             data: (logs) {
               final groups = ExecutionGroup.fromLogs(logs);
-              final recent24h = ExecutionGroup.countRecent(groups, const Duration(hours: 24));
+              final recent24h = ExecutionGroup.countRecent(
+                groups,
+                Duration(hours: 24),
+              );
               return Badge(
-                label: Text('$recent24h'),
+                label: Text(uiText(context, '$recent24h')),
                 isLabelVisible: recent24h > 0,
                 child: IconButton(
-                  tooltip: 'Execution history',
-                  onPressed: () => context.push(const ExecutionHistoryRoute().location),
-                  icon: const Icon(Icons.history),
+                  tooltip: AppLocalizations.of(context)!.executionHistory,
+                  onPressed: () =>
+                      context.push(ExecutionHistoryRoute().location),
+                  icon: Icon(Icons.history),
                 ),
               );
             },
             loading: () => IconButton(
-              tooltip: 'Execution history',
-              onPressed: () => context.push(const ExecutionHistoryRoute().location),
-              icon: const Icon(Icons.history),
+              tooltip: AppLocalizations.of(context)!.executionHistory,
+              onPressed: () => context.push(ExecutionHistoryRoute().location),
+              icon: Icon(Icons.history),
             ),
             error: (_, __) => IconButton(
-              tooltip: 'Execution history',
-              onPressed: () => context.push(const ExecutionHistoryRoute().location),
-              icon: const Icon(Icons.history),
+              tooltip: AppLocalizations.of(context)!.executionHistory,
+              onPressed: () => context.push(ExecutionHistoryRoute().location),
+              icon: Icon(Icons.history),
             ),
           ),
           IconButton(
-            tooltip: 'Logs',
-            onPressed: () => context.push(const LogsRoute().location),
-            icon: const Icon(Icons.list_alt),
+            tooltip: AppLocalizations.of(context)!.logs,
+            onPressed: () => context.push(LogsRoute().location),
+            icon: Icon(Icons.list_alt),
           ),
           IconButton(
-            tooltip: 'Device',
-            onPressed: () => context.push(const DeviceRoute().location),
-            icon: const Icon(Icons.phone_android),
+            tooltip: AppLocalizations.of(context)!.device,
+            onPressed: () => context.push(DeviceRoute().location),
+            icon: Icon(Icons.phone_android),
           ),
         ],
       ),
       body: payloadsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
-                const SizedBox(height: 16),
-                Text('Failed to load payloads', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text('$e', textAlign: TextAlign.center),
+                Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                SizedBox(height: 16),
+                Text(
+                  uiText(context, 'Failed to load payloads'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                SizedBox(height: 8),
+                Text(uiText(context, '$e'), textAlign: TextAlign.center),
               ],
             ),
           ),
         ),
         data: (payloads) {
           final console = ExpansionTile(
-            leading: const Icon(Icons.terminal),
-            title: const Text('Console and live events'),
+            leading: Icon(Icons.terminal),
+            title: Text(uiText(context, 'Console and live events')),
             children: [
               _ConsoleTabs(
                 tabController: _tabController,
                 rawController: _rawCtrl,
                 exec: exec,
                 onSendCommand: (cmd) async {
-                  await ref.read(executionControllerProvider.notifier).sendRawCommand(cmd);
+                  await ref
+                      .read(executionControllerProvider.notifier)
+                      .sendRawCommand(cmd);
                   if (mounted) _rawCtrl.clear();
                 },
               ),
@@ -151,8 +172,8 @@ class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTicker
               : null;
           if (payloads.isEmpty) {
             final empty = EmptyState(
-              title: 'No payloads available',
-              subtitle: 'Create or import a payload first.',
+              title: AppLocalizations.of(context)!.noPayloadsAvailable,
+              subtitle: AppLocalizations.of(context)!.createOrImportPayload,
               icon: Icons.inventory_2_outlined,
               action: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -160,55 +181,70 @@ class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTicker
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => context.go('${const PayloadsRoute().location}/new'),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Create payload'),
+                      onPressed: () =>
+                          context.go('${PayloadsRoute().location}/new'),
+                      icon: Icon(Icons.add),
+                      label: Text(uiText(context, 'Create payload')),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed: () => context.go(const PayloadsStoreRoute().location),
-                      icon: const Icon(Icons.cloud_download),
-                      label: const Text('Import from GitHub Store'),
+                      onPressed: () =>
+                          context.go(PayloadsStoreRoute().location),
+                      icon: Icon(Icons.cloud_download),
+                      label: Text(
+                        AppLocalizations.of(context)!.importFromGithubStore,
+                      ),
                     ),
                   ),
                 ],
               ),
             );
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               children: [empty, ?runDetails, console],
             );
           }
 
-          final payload = _resolveSelected(payloads, selectedId) ?? payloads.first;
+          final payload =
+              _resolveSelected(payloads, selectedId) ?? payloads.first;
           final controllers = _controllersFor(payload);
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             children: [
               _PayloadSelectionCard(
                 payloads: payloads,
                 selectedPayload: payload,
-                onChanged: (id) => ref.read(selectedPayloadIdProvider.notifier).select(id),
-                onEdit: () => context.go('${const PayloadsRoute().location}/${payload.id}/edit'),
+                onChanged: (id) =>
+                    ref.read(selectedPayloadIdProvider.notifier).select(id),
+                onEdit: () => context.go(
+                  '${PayloadsRoute().location}/${payload.id}/edit',
+                ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               if (payload.parameters.isNotEmpty) ...[
-                _ParametersCard(key: ValueKey(payload.id), payload: payload, controllers: controllers),
-                const SizedBox(height: 16),
+                _ParametersCard(
+                  key: ValueKey(payload.id),
+                  payload: payload,
+                  controllers: controllers,
+                ),
+                SizedBox(height: 16),
               ],
               ListenableBuilder(
-                listenable: Listenable.merge(payload.parameters.map((p) => controllers[p.key])),
+                listenable: Listenable.merge(
+                  payload.parameters.map((p) => controllers[p.key]),
+                ),
                 builder: (context, _) {
                   final params = {
                     for (final parameter in payload.parameters)
                       parameter.key: controllers[parameter.key]!.text,
                   };
                   final missing = payload.parameters.any(
-                    (p) => p.required && (params[p.key]?.trim().isEmpty ?? true),
+                    (p) =>
+                        p.required && (params[p.key]?.trim().isEmpty ?? true),
                   );
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,34 +252,53 @@ class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTicker
                       _ExecutionControlCard(
                         exec: exec,
                         hid: hid,
-                        observation: observation?.id == exec.executionId ? observation : null,
+                        observation: observation?.id == exec.executionId
+                            ? observation
+                            : null,
                         missingParameters: missing,
                         onRun: () {
                           final record = _recordNextRun;
                           setState(() => _recordNextRun = false);
-                          ref.read(executionControllerProvider.notifier).runPayload(
-                            payload, params, recordTimeline: record,
-                          );
+                          ref
+                              .read(executionControllerProvider.notifier)
+                              .runPayload(
+                                payload,
+                                params,
+                                recordTimeline: record,
+                              );
                         },
-                        onStop: () => ref.read(executionControllerProvider.notifier).stop(),
+                        onStop: () => ref
+                            .read(executionControllerProvider.notifier)
+                            .stop(),
                       ),
                       if (!exec.isRunning)
                         SwitchListTile(
-                          title: const Text('Record this run'),
-                          subtitle: const Text('Save a timeline of waits and USB events'),
+                          title: Text(uiText(context, 'Record this run')),
+                          subtitle: Text(
+                            uiText(
+                              context,
+                              'Save a timeline of waits and USB events',
+                            ),
+                          ),
                           value: _recordNextRun,
-                          onChanged: (value) => setState(() => _recordNextRun = value),
+                          onChanged: (value) =>
+                              setState(() => _recordNextRun = value),
                         ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       _ExecutionSpeedCard(
-                        script: missing ? null : DuckyScript.resolvePlaceholders(payload.script, params),
+                        script: missing
+                            ? null
+                            : DuckyScript.resolvePlaceholders(
+                                payload.script,
+                                params,
+                              ),
                         validator: _validator,
                       ),
                     ],
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               ?runDetails,
               console,
             ],
@@ -274,16 +329,14 @@ class _ExecuteScreenState extends ConsumerState<ExecuteScreen> with SingleTicker
 }
 
 class _ExecutionSpeedCard extends ConsumerStatefulWidget {
-  const _ExecutionSpeedCard({
-    required this.script,
-    required this.validator,
-  });
+  const _ExecutionSpeedCard({required this.script, required this.validator});
 
   final String? script;
   final DuckyScriptValidator validator;
 
   @override
-  ConsumerState<_ExecutionSpeedCard> createState() => _ExecutionSpeedCardState();
+  ConsumerState<_ExecutionSpeedCard> createState() =>
+      _ExecutionSpeedCardState();
 }
 
 class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
@@ -298,14 +351,19 @@ class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
     super.dispose();
   }
 
-  void _refreshEngineEstimate(String? script, double multiplier, int? layout, Object key) {
+  void _refreshEngineEstimate(
+    String? script,
+    double multiplier,
+    int? layout,
+    Object key,
+  ) {
     if (key == _estimateKey) return;
     _estimateKey = key;
     _engineEstimateMs = null;
     _estimateDebounce?.cancel();
     final token = ++_estimateToken;
     if (script == null) return;
-    _estimateDebounce = Timer(const Duration(milliseconds: 400), () async {
+    _estimateDebounce = Timer(Duration(milliseconds: 400), () async {
       final service = ref.read(platformGadgetServiceProvider);
       try {
         final ms = await service.estimateDuckyScriptDurationMs(
@@ -315,7 +373,9 @@ class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
         );
         if (!mounted || token != _estimateToken) return;
         setState(() => _engineEstimateMs = ms);
-      } catch (_) {} // The validator provides a rough estimate if Android cannot.
+      } catch (
+        _
+      ) {} // The validator provides a rough estimate if Android cannot.
     });
   }
 
@@ -323,42 +383,59 @@ class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final settingsAsync = ref.watch(appSettingsControllerProvider);
-    final layout = ref.watch(advancedSettingsControllerProvider).value?.keyboardLayoutBackendId;
+    final layout = ref
+        .watch(advancedSettingsControllerProvider)
+        .value
+        ?.keyboardLayoutBackendId;
 
     return settingsAsync.when(
-      loading: () => const Card(
+      loading: () => Card(
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Center(child: CircularProgressIndicator()),
         ),
       ),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, __) => SizedBox.shrink(),
       data: (settings) {
         final currentMultiplier = settings.delayMultiplier;
         final script = widget.script;
-        final candidate = script == null || RegExp(r'\$\{[\w-]+\}').hasMatch(script)
+        final candidate =
+            script == null || RegExp(r'\$\{[\w-]+\}').hasMatch(script)
             ? null
             : script;
-        final validation = candidate == null ? null : widget.validator.validate(candidate, delayMultiplier: currentMultiplier);
-        final estimateScript = validation?.hasErrors == false ? candidate : null;
+        final validation = candidate == null
+            ? null
+            : widget.validator.validate(
+                candidate,
+                delayMultiplier: currentMultiplier,
+              );
+        final estimateScript = validation?.hasErrors == false
+            ? candidate
+            : null;
         _refreshEngineEstimate(estimateScript, currentMultiplier, layout, (
-          estimateScript, currentMultiplier, settings.typingSpeedFactor,
-          settings.unicodeFallbackMode, settings.riskyFastMode, layout,
+          estimateScript,
+          currentMultiplier,
+          settings.typingSpeedFactor,
+          settings.unicodeFallbackMode,
+          settings.riskyFastMode,
+          layout,
         ));
-        final estimateMs = _engineEstimateMs ?? (estimateScript == null ? null : validation?.estimatedDurationMs);
+        final estimateMs =
+            _engineEstimateMs ??
+            (estimateScript == null ? null : validation?.estimatedDurationMs);
 
         final speed = '${currentMultiplier.toStringAsFixed(2)}×';
         final estimate = estimateMs == null
             ? ''
-            : ' · ~${_formatDuration(estimateMs)}';
+            : ' · ~${_formatDuration(context, estimateMs)}';
 
         return Card(
           clipBehavior: Clip.antiAlias,
           child: ExpansionTile(
             leading: Icon(Icons.speed, color: cs.primary),
-            title: const Text('Script pauses'),
-            subtitle: Text('$speed$estimate'),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            title: Text(uiText(context, 'Script pauses')),
+            subtitle: Text(uiText(context, '$speed$estimate')),
+            childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
@@ -366,51 +443,72 @@ class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
                 runSpacing: 8,
                 children: [
                   _SpeedPresetChip(
-                    label: 'Ultra',
+                    label: uiText(context, 'Ultra'),
                     multiplier: 0.1,
                     icon: Icons.bolt,
                     currentMultiplier: currentMultiplier,
-                    onTap: () => ref.read(appSettingsControllerProvider.notifier).setDelayMultiplier(0.1),
-                    tooltip: 'Short pauses may not give the host app enough time to respond.',
+                    onTap: () => ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setDelayMultiplier(0.1),
+                    tooltip: uiText(
+                      context,
+                      'Short pauses may not give the host app enough time to respond.',
+                    ),
                   ),
                   _SpeedPresetChip(
-                    label: 'Fast',
+                    label: uiText(context, 'Fast'),
                     multiplier: 0.5,
                     icon: Icons.fast_forward,
                     currentMultiplier: currentMultiplier,
-                    onTap: () => ref.read(appSettingsControllerProvider.notifier).setDelayMultiplier(0.5),
+                    onTap: () => ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setDelayMultiplier(0.5),
                   ),
                   _SpeedPresetChip(
-                    label: 'Normal',
+                    label: uiText(context, 'Normal'),
                     multiplier: 1.0,
                     icon: Icons.play_arrow,
                     currentMultiplier: currentMultiplier,
-                    onTap: () => ref.read(appSettingsControllerProvider.notifier).setDelayMultiplier(1.0),
+                    onTap: () => ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setDelayMultiplier(1.0),
                   ),
                   _SpeedPresetChip(
-                    label: 'Slow',
+                    label: uiText(context, 'Slow'),
                     multiplier: 2.0,
                     icon: Icons.speed,
                     currentMultiplier: currentMultiplier,
-                    onTap: () => ref.read(appSettingsControllerProvider.notifier).setDelayMultiplier(2.0),
+                    onTap: () => ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setDelayMultiplier(2.0),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Slider(
                 value: currentMultiplier.clamp(0.1, 4.0),
                 min: 0.1,
                 max: 4.0,
                 divisions: 39,
                 label: speed,
-                semanticFormatterCallback: (value) => '${value.toStringAsFixed(2)}× script delay',
-                onChanged: (value) =>
-                    ref.read(appSettingsControllerProvider.notifier).setDelayMultiplier(value),
+                semanticFormatterCallback: (value) => uiText(
+                  context,
+                  '${value.toStringAsFixed(2)}× script delay',
+                ),
+                onChanged: (value) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .setDelayMultiplier(value),
               ),
               Text(
                 estimateMs == null
-                    ? '0.5× halves script pauses. Key timing is in Settings.'
-                    : 'Estimate excludes host and scheduled waits. Key timing is in Settings.',
+                    ? uiText(
+                        context,
+                        '0.5× halves script pauses. Key timing is in Settings.',
+                      )
+                    : uiText(
+                        context,
+                        'Estimate excludes host and scheduled waits. Key timing is in Settings.',
+                      ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -420,13 +518,13 @@ class _ExecutionSpeedCardState extends ConsumerState<_ExecutionSpeedCard> {
     );
   }
 
-  String _formatDuration(int ms) {
+  String _formatDuration(BuildContext context, int ms) {
     final seconds = ms / 1000;
-    if (seconds < 1) return '${ms}ms';
-    if (seconds < 60) return '${seconds.toStringAsFixed(1)}s';
+    if (seconds < 1) return uiText(context, '${ms}ms');
+    if (seconds < 60) return uiText(context, '${seconds.toStringAsFixed(1)}s');
     final minutes = seconds ~/ 60;
     final remainingSeconds = (seconds % 60).round();
-    return '${minutes}m ${remainingSeconds}s';
+    return uiText(context, '${minutes}m ${remainingSeconds}s');
   }
 }
 
@@ -455,15 +553,19 @@ class _SpeedPresetChip extends StatelessWidget {
     final chip = ChoiceChip(
       selected: isSelected,
       onSelected: (_) => onTap(),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+      labelPadding: EdgeInsets.symmetric(horizontal: 8),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant),
-          const SizedBox(width: 6),
+          Icon(
+            icon,
+            size: 16,
+            color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+          ),
+          SizedBox(width: 6),
           Flexible(
             child: Text(
-              '$label ${multiplier.toStringAsFixed(1)}×',
+              '${uiText(context, label)} ${multiplier.toStringAsFixed(1)}×',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
@@ -500,7 +602,7 @@ class _PayloadSelectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12),
         child: Row(
           children: [
             Expanded(
@@ -510,10 +612,10 @@ class _PayloadSelectionCard extends StatelessWidget {
                 onChanged: (payload) => onChanged(payload.id),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             IconButton(
-              tooltip: 'Edit payload',
-              icon: const Icon(Icons.edit_outlined),
+              tooltip: uiText(context, 'Edit payload'),
+              icon: Icon(Icons.edit_outlined),
               onPressed: onEdit,
             ),
           ],
@@ -539,26 +641,23 @@ class _ParametersCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(Icons.tune, color: cs.primary, size: 20),
-                const SizedBox(width: 8),
-                const Text(
-                  'Parameters',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                SizedBox(width: 8),
+                Text(
+                  uiText(context, 'Parameters'),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             for (int i = 0; i < payload.parameters.length; i++) ...[
-              if (i > 0) const SizedBox(height: 12),
+              if (i > 0) SizedBox(height: 12),
               PayloadParameterField(
                 parameter: payload.parameters[i],
                 controller: controllers[payload.parameters[i].key]!,
@@ -591,38 +690,42 @@ class _ExecutionControlCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final blockReason = _blockReason();
+    final blockReason = _blockReason(context);
     final status = exec.isRunning
         ? exec.status
         : blockReason ??
-            (missingParameters
-                ? 'Fill in required parameters'
-                : exec.outcome != null
-                    ? exec.status
-                    : hid.isBleActive
-                        ? (hid.bleConnected
-                            ? null
-                            : 'Waiting for Bluetooth LE host')
-                        : hid.deviceConnected ? null : 'Waiting for USB host');
+              (missingParameters
+                  ? uiText(context, 'Fill in required parameters')
+                  : exec.outcome != null
+                  ? exec.status
+                  : hid.isBleActive
+                  ? (hid.bleConnected
+                        ? null
+                        : uiText(context, 'Waiting for Bluetooth LE host'))
+                  : hid.deviceConnected
+                  ? null
+                  : uiText(context, 'Waiting for USB host'));
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (exec.isRunning && observation?.determinate == true && observation?.waitUntil == null) ...[
+            if (exec.isRunning &&
+                observation?.determinate == true &&
+                observation?.waitUntil == null) ...[
               LinearProgressIndicator(
                 value: exec.progress,
-                semanticsLabel: 'Run progress',
+                semanticsLabel: uiText(context, 'Run progress'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
             ],
             if (exec.isRunning)
               FilledButton.icon(
                 onPressed: onStop,
-                icon: const Icon(Icons.stop),
-                label: const Text('Stop'),
+                icon: Icon(Icons.stop),
+                label: Text(AppLocalizations.of(context)!.stop),
                 style: FilledButton.styleFrom(
                   backgroundColor: cs.error,
                   foregroundColor: cs.onError,
@@ -630,12 +733,14 @@ class _ExecutionControlCard extends StatelessWidget {
               )
             else
               FilledButton.icon(
-                onPressed: blockReason == null && !missingParameters ? onRun : null,
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Run Payload'),
+                onPressed: blockReason == null && !missingParameters
+                    ? onRun
+                    : null,
+                icon: Icon(Icons.play_arrow),
+                label: Text(uiText(context, 'Run Payload')),
               ),
             if (status != null) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               RunStatusText(
                 status: status,
                 observation: observation,
@@ -648,19 +753,24 @@ class _ExecutionControlCard extends StatelessWidget {
     );
   }
 
-  String? _blockReason() {
-    if (!hid.rootAvailable) return 'Root access required';
+  String? _blockReason(BuildContext context) {
+    if (!hid.rootAvailable) return uiText(context, 'Root access required');
     if (!hid.hidSupported && !hid.bleSupported) {
-      return 'USB gadget support required';
+      return uiText(context, 'USB gadget support required');
     }
-    if (hid.usbRestoring) return hid.message ?? 'Restoring USB…';
-    if (!hid.sessionArmed) return 'Arm a session from Dashboard';
+    if (hid.usbRestoring)
+      return hid.message ?? uiText(context, 'Restoring USB…');
+    if (!hid.sessionArmed)
+      return uiText(context, 'Arm a session from Dashboard');
     if (hid.isBleActive) {
-      if (!hid.bleConnected) return 'Waiting for Bluetooth LE host';
-      if (!hid.keyboardWriterReady) return 'Waiting for Bluetooth LE reports';
+      if (!hid.bleConnected)
+        return uiText(context, 'Waiting for Bluetooth LE host');
+      if (!hid.keyboardWriterReady)
+        return uiText(context, 'Waiting for Bluetooth LE reports');
       return null;
     }
-    if (!hid.gadgetBound) return hid.message ?? 'Preparing USB HID…';
+    if (!hid.gadgetBound)
+      return hid.message ?? uiText(context, 'Preparing USB HID…');
     return null;
   }
 }
@@ -672,13 +782,15 @@ class _RecordedRunLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(runRecordingProvider(executionId)).value == null) return const SizedBox.shrink();
+    if (ref.watch(runRecordingProvider(executionId)).value == null)
+      return SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.receipt_long_outlined),
-      title: const Text('View run details'),
-      trailing: const Icon(Icons.chevron_right),
+      leading: Icon(Icons.receipt_long_outlined),
+      title: Text(uiText(context, 'View run details')),
+      trailing: Icon(Icons.chevron_right),
       onTap: () => showConfigurationPage<void>(
-        context, (_) => RunRecordingScreen(executionId: executionId),
+        context,
+        (_) => RunRecordingScreen(executionId: executionId),
       ),
     );
   }
@@ -704,9 +816,15 @@ class _ConsoleTabs extends StatelessWidget {
         children: [
           TabBar(
             controller: tabController,
-            tabs: const [
-              Tab(text: 'Console', icon: Icon(Icons.terminal, size: 18)),
-              Tab(text: 'Events', icon: Icon(Icons.list, size: 18)),
+            tabs: [
+              Tab(
+                text: uiText(context, 'Console'),
+                icon: Icon(Icons.terminal, size: 18),
+              ),
+              Tab(
+                text: uiText(context, 'Events'),
+                icon: Icon(Icons.list, size: 18),
+              ),
             ],
           ),
           SizedBox(
@@ -714,10 +832,7 @@ class _ConsoleTabs extends StatelessWidget {
             child: TabBarView(
               controller: tabController,
               children: [
-                _ConsoleTab(
-                  controller: rawController,
-                  onSend: onSendCommand,
-                ),
+                _ConsoleTab(controller: rawController, onSend: onSendCommand),
                 _EventsTab(exec: exec),
               ],
             ),
@@ -729,10 +844,7 @@ class _ConsoleTabs extends StatelessWidget {
 }
 
 class _ConsoleTab extends ConsumerStatefulWidget {
-  const _ConsoleTab({
-    required this.controller,
-    required this.onSend,
-  });
+  const _ConsoleTab({required this.controller, required this.onSend});
 
   final TextEditingController controller;
   final ValueChanged<String> onSend;
@@ -751,7 +863,7 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
 
     return SingleChildScrollView(
       primary: false,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -759,41 +871,41 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Send raw HID commands',
+              Text(
+                uiText(context, 'Send raw HID commands'),
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               TextButton.icon(
                 onPressed: () => _showSavePresetDialog(context),
-                icon: const Icon(Icons.bookmark_add, size: 16),
-                label: const Text('Save as Preset'),
+                icon: Icon(Icons.bookmark_add, size: 16),
+                label: Text(uiText(context, 'Save as Preset')),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           advSettingsAsync.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            loading: () => SizedBox.shrink(),
+            error: (_, __) => SizedBox.shrink(),
             data: (settings) {
               if (settings.commandPresets.isEmpty) {
-                return const SizedBox.shrink();
+                return SizedBox.shrink();
               }
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Quick Commands',
+                    uiText(context, 'Quick Commands'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: cs.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
                       border: Border.all(color: cs.outlineVariant),
@@ -804,14 +916,18 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
                         value: _selectedPreset,
                         isExpanded: true,
                         hint: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                           child: Row(
                             children: [
-                              Icon(Icons.code, size: 16, color: cs.onSurfaceVariant),
-                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.code,
+                                size: 16,
+                                color: cs.onSurfaceVariant,
+                              ),
+                              SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Select a preset',
+                                  uiText(context, 'Select a preset'),
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(color: cs.onSurfaceVariant),
                                 ),
@@ -820,20 +936,31 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
                           ),
                         ),
                         items: [
-                          for (int i = 0; i < settings.commandPresets.length; i++)
+                          for (
+                            int i = 0;
+                            i < settings.commandPresets.length;
+                            i++
+                          )
                             DropdownMenuItem<String>(
                               value: i.toString(),
                               child: Tooltip(
                                 message: settings.commandPresets[i],
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  padding: EdgeInsets.symmetric(horizontal: 12),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.code, size: 16, color: cs.primary),
-                                      const SizedBox(width: 8),
+                                      Icon(
+                                        Icons.code,
+                                        size: 16,
+                                        color: cs.primary,
+                                      ),
+                                      SizedBox(width: 8),
                                       Expanded(
                                         child: DuckyScriptText(
-                                          _truncatePreset(settings.commandPresets[i], 40),
+                                          _truncatePreset(
+                                            settings.commandPresets[i],
+                                            40,
+                                          ),
                                           maxLines: 1,
                                           fontSize: 12,
                                         ),
@@ -847,25 +974,26 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
                         onChanged: (value) {
                           if (value != null) {
                             final index = int.parse(value);
-                            widget.controller.text = settings.commandPresets[index];
+                            widget.controller.text =
+                                settings.commandPresets[index];
                             setState(() => _selectedPreset = null);
                           }
                         },
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                 ],
               );
             },
           ),
           TextField(
             controller: widget.controller,
-            style: const TextStyle(fontFamily: 'monospace'),
+            style: TextStyle(fontFamily: 'monospace'),
             decoration: InputDecoration(
-              labelText: 'Command',
-              hintText: 'STRING hello | ENTER | DELAY 200',
-              border: const OutlineInputBorder(),
+              labelText: uiText(context, 'Command'),
+              hintText: uiText(context, 'STRING hello | ENTER | DELAY 200'),
+              border: OutlineInputBorder(),
               suffixIcon: IconButton(
                 onPressed: () {
                   final cmd = widget.controller.text.trim();
@@ -873,8 +1001,8 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
                     widget.onSend(cmd);
                   }
                 },
-                icon: const Icon(Icons.send),
-                tooltip: 'Send command',
+                icon: Icon(Icons.send),
+                tooltip: uiText(context, 'Send command'),
               ),
             ),
             maxLines: 3,
@@ -884,13 +1012,10 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
               }
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
-            'Examples: STRING text, ENTER, DELAY 500, GUI r',
-            style: TextStyle(
-              fontSize: 11,
-              color: cs.onSurfaceVariant,
-            ),
+            uiText(context, 'Examples: STRING text, ENTER, DELAY 500, GUI r'),
+            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
           ),
         ],
       ),
@@ -898,7 +1023,10 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
   }
 
   String _truncatePreset(String preset, int maxLength) {
-    final singleLine = preset.replaceAll('\n', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final singleLine = preset
+        .replaceAll('\n', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     if (singleLine.length <= maxLength) return singleLine;
     return '${singleLine.substring(0, maxLength - 1)}…';
   }
@@ -907,8 +1035,10 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
     final currentText = widget.controller.text.trim();
     if (currentText.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a command first before saving as preset'),
+        SnackBar(
+          content: Text(
+            uiText(context, 'Enter a command first before saving as preset'),
+          ),
           duration: Duration(seconds: 2),
         ),
       );
@@ -918,19 +1048,21 @@ class _ConsoleTabState extends ConsumerState<_ConsoleTab> {
     final result = await showConfigurationPage<String>(
       context,
       (_) => TextConfigurationPage(
-        title: 'Save as preset',
-        fieldLabel: 'Command',
-        actionLabel: 'Save',
+        title: uiText(context, 'Save as preset'),
+        fieldLabel: uiText(context, 'Command'),
+        actionLabel: uiText(context, 'Save'),
         initialValue: currentText,
         highlightScript: true,
       ),
     );
     if (!context.mounted || result == null || result.trim().isEmpty) return;
-    await ref.read(advancedSettingsControllerProvider.notifier).addCommandPreset(result.trim());
+    await ref
+        .read(advancedSettingsControllerProvider.notifier)
+        .addCommandPreset(result.trim());
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preset saved')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(uiText(context, 'Preset saved'))));
     }
   }
 }
@@ -947,13 +1079,20 @@ class _EventsTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.article_outlined, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: 12),
-            const Text('No events yet'),
-            const SizedBox(height: 4),
+            Icon(
+              Icons.article_outlined,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            SizedBox(height: 12),
+            Text(uiText(context, 'No events yet')),
+            SizedBox(height: 4),
             Text(
-              'Run a payload to see execution events',
-              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              uiText(context, 'Run a payload to see execution events'),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -961,18 +1100,22 @@ class _EventsTab extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(8),
       itemCount: exec.tail.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, __) => Divider(height: 1),
       itemBuilder: (context, i) {
         final e = exec.tail[i];
         return ListTile(
           dense: true,
           leading: Icon(_iconFor(e.level, e.success), size: 20),
-          title: Text(e.message, maxLines: 2, overflow: TextOverflow.ellipsis),
+          title: Text(
+            uiText(context, e.message),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           subtitle: Text(
-            _formatTime(e.timestamp),
-            style: const TextStyle(fontSize: 11),
+            _formatTime(context, e.timestamp),
+            style: TextStyle(fontSize: 11),
           ),
         );
       },
@@ -993,11 +1136,14 @@ class _EventsTab extends StatelessWidget {
     }
   }
 
-  String _formatTime(DateTime dt) {
+  String _formatTime(BuildContext context, DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    if (diff.inSeconds < 60) return uiText(context, '${diff.inSeconds}s ago');
+    if (diff.inMinutes < 60) return uiText(context, '${diff.inMinutes}m ago');
+    return uiText(
+      context,
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}',
+    );
   }
 }

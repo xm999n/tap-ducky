@@ -1,5 +1,8 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/models/payload.dart';
 import '../../state/controllers/payloads_controller.dart';
 import '../../state/controllers/scheduler_controller.dart';
@@ -67,12 +70,12 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
         };
       }
     } else {
-      _name.text = 'New schedule';
+      _name.text = uiText(context, 'New schedule');
       _windowStart.text = '';
       _windowEnd.text = '';
       _trigger = 'one_time';
       _payloadId = payloads.isNotEmpty ? payloads.first.id : null;
-      _runAt = DateTime.now().add(const Duration(minutes: 5));
+      _runAt = DateTime.now().add(Duration(minutes: 5));
     }
 
     _loaded = true;
@@ -97,13 +100,13 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.isNew ? 'New Schedule' : 'Edit Schedule',
+          uiText(context, widget.isNew ? 'New Schedule' : 'Edit Schedule'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
+            padding: EdgeInsetsDirectional.only(end: 8),
             child: TextButton(
               onPressed:
                   canEdit &&
@@ -112,40 +115,43 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                       availablePayloads.isNotEmpty
                   ? () => _save(schedulesCtrl, availablePayloads)
                   : null,
-              child: const Text('Save'),
+              child: Text(uiText(context, 'Save')),
             ),
           ),
         ],
       ),
       body: schedules?.isLoading == true && !canEdit
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator())
           : !canEdit
-          ? const Center(child: Text('Schedule unavailable'))
+          ? Center(child: Text(uiText(context, 'Schedule unavailable')))
           : payloadsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => Center(child: CircularProgressIndicator()),
               error: (e, st) => Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.error_outline, size: 64, color: cs.error),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       Text(
-                        'Failed to load payloads',
+                        uiText(context, 'Failed to load payloads'),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      const SizedBox(height: 8),
-                      Text('$e', textAlign: TextAlign.center),
+                      SizedBox(height: 8),
+                      Text(uiText(context, '$e'), textAlign: TextAlign.center),
                     ],
                   ),
                 ),
               ),
               data: (payloads) {
                 if (payloads.isEmpty) {
-                  return const EmptyState(
-                    title: 'No payloads available',
-                    subtitle: 'Create a payload first, then create a schedule.',
+                  return EmptyState(
+                    title: uiText(context, 'No payloads available'),
+                    subtitle: uiText(
+                      context,
+                      'Create a payload first, then create a schedule.',
+                    ),
                     icon: Icons.inventory_2_outlined,
                   );
                 }
@@ -158,25 +164,25 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                 final parameterControllers = _controllersFor(selectedPayload);
 
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16),
                   children: [
                     _SectionCard(
                       icon: Icons.settings,
-                      title: 'Schedule details',
+                      title: uiText(context, 'Schedule details'),
                       color: cs.primary,
                       children: [
                         TextField(
                           controller: _name,
                           decoration: InputDecoration(
-                            labelText: 'Schedule Name',
-                            hintText: 'e.g., Morning Routine',
-                            border: const OutlineInputBorder(),
-                            prefixIcon: const Icon(Icons.label),
+                            labelText: uiText(context, 'Schedule Name'),
+                            hintText: uiText(context, 'e.g., Morning Routine'),
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.label),
                             filled: true,
                             fillColor: cs.surfaceContainerHighest,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
                         PayloadPicker(
                           payloads: payloads,
                           selected: selectedPayload,
@@ -185,10 +191,10 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _SectionCard(
                       icon: Icons.flash_on,
-                      title: 'Trigger',
+                      title: uiText(context, 'Trigger'),
                       color: cs.primary,
                       children: [
                         _TriggerSelector(
@@ -197,35 +203,38 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     if (_trigger == 'one_time') ...[
                       _SectionCard(
                         icon: Icons.event,
-                        title: 'Schedule time',
+                        title: uiText(context, 'Schedule time'),
                         color: cs.secondary,
                         children: [
                           OutlinedButton.icon(
                             onPressed: () => _pickDateTime(context),
-                            icon: const Icon(Icons.edit_calendar),
+                            icon: Icon(Icons.edit_calendar),
                             label: Text(
                               _runAt == null
-                                  ? 'Choose date and time'
+                                  ? uiText(context, 'Choose date and time')
                                   : _formatDateTime(_runAt!),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                     ],
                     _SectionCard(
                       icon: Icons.access_time_filled,
-                      title: 'Time window',
+                      title: uiText(context, 'Time window'),
                       color: cs.primary,
                       children: [
-                        const Text(
-                          'Optional. Limits when the schedule can run.',
+                        Text(
+                          uiText(
+                            context,
+                            'Optional. Limits when the schedule can run.',
+                          ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final start = _timeField(
@@ -236,17 +245,13 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                             if (constraints.maxWidth <
                                 MediaQuery.textScalerOf(context).scale(320)) {
                               return Column(
-                                children: [
-                                  start,
-                                  const SizedBox(height: 12),
-                                  end,
-                                ],
+                                children: [start, SizedBox(height: 12), end],
                               );
                             }
                             return Row(
                               children: [
                                 Expanded(child: start),
-                                const SizedBox(width: 12),
+                                SizedBox(width: 12),
                                 Expanded(child: end),
                               ],
                             );
@@ -259,20 +264,20 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                               _windowStart.clear();
                               _windowEnd.clear();
                             }),
-                            child: const Text('Clear time window'),
+                            child: Text(uiText(context, 'Clear time window')),
                           ),
                       ],
                     ),
                     if (selectedPayload.parameters.isNotEmpty) ...[
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       _SectionCard(
                         icon: Icons.tune,
-                        title: 'Parameter Overrides',
+                        title: uiText(context, 'Parameter Overrides'),
                         color: cs.secondary,
                         children: [
                           for (final parameter in selectedPayload.parameters)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: EdgeInsets.only(bottom: 12),
                               child: PayloadParameterField(
                                 key: ValueKey((
                                   selectedPayload.id,
@@ -286,7 +291,7 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 80),
+                    SizedBox(height: 80),
                   ],
                 );
               },
@@ -319,9 +324,9 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
       readOnly: true,
       onTap: () => _pickTime(context, controller),
       decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        suffixIcon: const Icon(Icons.schedule),
+        labelText: uiText(context, label),
+        border: OutlineInputBorder(),
+        suffixIcon: Icon(Icons.schedule),
       ),
     );
   }
@@ -333,10 +338,10 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
 
   Future<void> _pickDateTime(BuildContext context) async {
     final now = DateTime.now();
-    final initial = _runAt ?? now.add(const Duration(minutes: 5));
+    final initial = _runAt ?? now.add(Duration(minutes: 5));
 
-    final first = now.subtract(const Duration(days: 1));
-    final last = now.add(const Duration(days: 365));
+    final first = now.subtract(Duration(days: 1));
+    final last = now.add(Duration(days: 365));
     final date = await showDatePicker(
       context: context,
       firstDate: first,
@@ -414,7 +419,9 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
       if (widget.isNew) {
         await ctrl.createNew(
           payloadId: payloadId,
-          name: _name.text.trim().isEmpty ? 'Schedule' : _name.text.trim(),
+          name: _name.text.trim().isEmpty
+              ? uiText(context, 'Schedule')
+              : _name.text.trim(),
           trigger: _trigger,
           runAt: _trigger == 'one_time' ? _runAt : null,
           windowStart: windowStart,
@@ -440,7 +447,7 @@ class _ScheduleEditorScreenState extends ConsumerState<ScheduleEditorScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save the schedule')),
+        SnackBar(content: Text(uiText(context, 'Could not save the schedule'))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -466,21 +473,21 @@ class _SectionCard extends StatelessWidget {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: color.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(icon, color: color, size: 20),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
@@ -489,7 +496,7 @@ class _SectionCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             ...children,
           ],
         ),
@@ -511,35 +518,39 @@ class _TriggerSelector extends StatelessWidget {
       onChanged: (next) {
         if (next != null) onChanged(next);
       },
-      child: const Column(
+      child: Column(
         children: [
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
             value: 'one_time',
             secondary: Icon(Icons.event),
-            title: Text('One time'),
-            subtitle: Text('At the selected date and time'),
+            title: Text(uiText(context, 'One time')),
+            subtitle: Text(uiText(context, 'At the selected date and time')),
           ),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
             value: 'app_cold_start',
             secondary: Icon(Icons.power_settings_new),
-            title: Text('App start'),
-            subtitle: Text('When TapDucky starts from a closed state'),
+            title: Text(uiText(context, 'App start')),
+            subtitle: Text(
+              uiText(context, 'When TapDucky starts from a closed state'),
+            ),
           ),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
             value: 'app_foreground',
             secondary: Icon(Icons.open_in_new),
-            title: Text('App open'),
-            subtitle: Text('Each time TapDucky comes to the foreground'),
+            title: Text(uiText(context, 'App open')),
+            subtitle: Text(
+              uiText(context, 'Each time TapDucky comes to the foreground'),
+            ),
           ),
           RadioListTile<String>(
             contentPadding: EdgeInsets.zero,
             value: 'device_connected',
             secondary: Icon(Icons.usb),
-            title: Text('Session armed'),
-            subtitle: Text('When a USB HID session is armed'),
+            title: Text(uiText(context, 'Session armed')),
+            subtitle: Text(uiText(context, 'When a USB HID session is armed')),
           ),
         ],
       ),

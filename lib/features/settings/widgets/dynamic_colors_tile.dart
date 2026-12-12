@@ -1,7 +1,11 @@
+import '../../../l10n/ui_localized_text.dart';
+
 import 'dart:io' show Platform;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../state/controllers/dynamic_color_controller.dart';
 
 class DynamicColorsTile extends ConsumerWidget {
@@ -14,7 +18,7 @@ class DynamicColorsTile extends ConsumerWidget {
 
     return ListTile(
       leading: Icon(Icons.wallpaper_rounded, color: cs.primary),
-      title: const Text('Use dynamic colors'),
+      title: Text(uiText(context, 'Use dynamic colors')),
       subtitle: Text(
         Platform.isAndroid
             ? 'Match your system Material You palette on supported devices.'
@@ -23,7 +27,9 @@ class DynamicColorsTile extends ConsumerWidget {
       trailing: Switch.adaptive(
         value: enabled,
         onChanged: (v) async {
-          await ref.read(dynamicColorsControllerProvider.notifier).setEnabled(v);
+          await ref
+              .read(dynamicColorsControllerProvider.notifier)
+              .setEnabled(v);
           HapticFeedback.selectionClick();
         },
       ),

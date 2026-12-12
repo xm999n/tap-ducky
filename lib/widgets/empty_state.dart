@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/ui_localized_text.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -26,15 +28,19 @@ class EmptyState extends StatelessWidget {
             children: [
               Icon(icon, size: 48),
               const SizedBox(height: 12),
-              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+              Text(
+                uiText(context, title),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
               if (subtitle != null) ...[
                 const SizedBox(height: 6),
-                Text(subtitle!, textAlign: TextAlign.center),
+                Text(uiText(context, subtitle!), textAlign: TextAlign.center),
               ],
-              if (action != null) ...[
-                const SizedBox(height: 14),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 14), action!],
             ],
           ),
         ),

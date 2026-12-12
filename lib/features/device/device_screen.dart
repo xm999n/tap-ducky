@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,9 +19,9 @@ final deviceSnapshotProvider = FutureProvider<DeviceSnapshot>((ref) async {
 
 final deviceDiagnosticsProvider =
     FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
-  final svc = ref.read(platformGadgetServiceProvider);
-  return svc.getDiagnostics();
-});
+      final svc = ref.read(platformGadgetServiceProvider);
+      return svc.getDiagnostics();
+    });
 
 class DeviceScreen extends ConsumerWidget {
   const DeviceScreen({super.key});
@@ -28,9 +30,9 @@ class DeviceScreen extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$label copied to clipboard'),
+        content: Text(uiText(context, '$label copied to clipboard')),
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -43,72 +45,73 @@ class DeviceScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Device'),
+        title: Text(uiText(context, 'Device')),
         actions: [
           IconButton(
-            tooltip: 'Refresh diagnostics',
+            tooltip: uiText(context, 'Refresh diagnostics'),
             onPressed: () => ref.invalidate(deviceDiagnosticsProvider),
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh),
           ),
         ],
       ),
       body: snapshotAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: CircularProgressIndicator()),
         error: (e, st) => _ErrorView(error: e.toString()),
         data: (snap) {
           return RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(deviceSnapshotProvider);
               ref.invalidate(deviceDiagnosticsProvider);
-              await Future.delayed(const Duration(milliseconds: 500));
+              await Future.delayed(Duration(milliseconds: 500));
             },
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               children: [
                 _SectionTitle(
                   icon: Icons.security,
-                  title: 'USB readiness',
+                  title: uiText(context, 'USB readiness'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 _HidReadinessCard(hid: hid),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
 
                 _SectionTitle(
                   icon: Icons.computer,
-                  title: 'Host',
+                  title: uiText(context, 'Host'),
                 ),
-                const SizedBox(height: 12),
-                const HostDiagnosticsCard(),
-                const SizedBox(height: 24),
+                SizedBox(height: 12),
+                HostDiagnosticsCard(),
+                SizedBox(height: 24),
 
                 if (hid.udcState != null) ...[
                   _SectionTitle(
                     icon: Icons.usb,
-                    title: 'USB controller',
+                    title: uiText(context, 'USB controller'),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   _UdcStateCard(hid: hid),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                 ],
 
                 _SectionTitle(
                   icon: Icons.phone_android,
-                  title: 'Device details',
+                  title: uiText(context, 'Device details'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 _DeviceInfoCard(
                   snapshot: snap,
-                  onCopy: (text, label) => _copyToClipboard(context, text, label),
+                  onCopy: (text, label) =>
+                      _copyToClipboard(context, text, label),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
 
                 _SectionTitle(
                   icon: Icons.bug_report,
-                  title: 'Kernel diagnostics',
+                  title: uiText(context, 'Kernel diagnostics'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 diagnosticsAsync.when(
-                  loading: () => const Card(
+                  loading: () => Card(
                     child: Padding(
                       padding: EdgeInsets.all(32),
                       child: Center(child: CircularProgressIndicator()),
@@ -117,13 +120,13 @@ class DeviceScreen extends ConsumerWidget {
                   error: (e, st) => _ErrorCard(error: e.toString()),
                   data: (diag) => _DiagnosticsCard(diagnostics: diag),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
 
                 _SectionTitle(
                   icon: Icons.info_outline,
-                  title: 'Compatibility',
+                  title: uiText(context, 'Compatibility'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 _CompatibilityCard(isPhysical: snap.isPhysicalDevice),
               ],
             ),
@@ -147,43 +150,49 @@ class _HidReadinessCard extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.security),
-            title: const Text('Root access'),
-            subtitle: Text(hid.rootAvailable ? 'Granted' : 'Required'),
+            leading: Icon(Icons.security),
+            title: Text(uiText(context, 'Root access')),
+            subtitle: Text(
+              uiText(context, hid.rootAvailable ? 'Granted' : 'Required'),
+            ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.usb),
-            title: const Text('USB gadget support'),
-            subtitle: Text(hid.hidSupported ? 'Supported' : 'Unavailable'),
+            leading: Icon(Icons.usb),
+            title: Text(uiText(context, 'USB gadget support')),
+            subtitle: Text(
+              uiText(context, hid.hidSupported ? 'Supported' : 'Unavailable'),
+            ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1),
           ListTile(
-            leading: Icon(hid.sessionArmed ? Icons.lock_open : Icons.lock_outline),
-            title: const Text('Session'),
+            leading: Icon(
+              hid.sessionArmed ? Icons.lock_open : Icons.lock_outline,
+            ),
+            title: Text(uiText(context, 'Session')),
             subtitle: Text(
               hid.usbRestoring
-                  ? (hid.message ?? 'Restoring USB…')
+                  ? (hid.message ?? uiText(context, 'Restoring USB…'))
                   : !hid.sessionArmed
-                      ? 'Disarmed'
-                      : hid.gadgetBound
-                          ? 'Armed'
-                          : (hid.message ?? 'HID setup pending'),
+                  ? uiText(context, 'Disarmed')
+                  : hid.gadgetBound
+                  ? uiText(context, 'Armed')
+                  : (hid.message ?? uiText(context, 'HID setup pending')),
             ),
           ),
           if (hid.udcList.isNotEmpty) ...[
-            const Divider(height: 1),
+            Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       Icon(Icons.developer_board, size: 18, color: cs.primary),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Available UDC Controllers',
+                      SizedBox(width: 8),
+                      Text(
+                        uiText(context, 'Available UDC Controllers'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -191,33 +200,35 @@ class _HidReadinessCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  ...hid.udcList.map((udc) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: cs.primary,
-                                shape: BoxShape.circle,
+                  SizedBox(height: 12),
+                  ...hid.udcList.map(
+                    (udc) => Padding(
+                      padding: EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: cs.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              udc,
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                color: cs.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                udc,
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 12,
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -266,22 +277,37 @@ class _UdcStateCard extends ConsumerWidget {
     }
   }
 
-  String _getStateDescription(String state) {
+  String _getStateDescription(BuildContext context, String state) {
     switch (state.toLowerCase()) {
       case 'configured':
-        return 'Host has enumerated the device. Ready for HID communication.';
+        return uiText(
+          context,
+          'Host has enumerated the device. Ready for HID communication.',
+        );
       case 'not attached':
-        return 'No USB cable connected or host is powered off.';
+        return uiText(
+          context,
+          'No USB cable connected or host is powered off.',
+        );
       case 'attached':
-        return 'USB cable connected, waiting for power negotiation.';
+        return uiText(
+          context,
+          'USB cable connected, waiting for power negotiation.',
+        );
       case 'powered':
-        return 'Device is powered, waiting for enumeration.';
+        return uiText(context, 'Device is powered, waiting for enumeration.');
       case 'default':
-        return 'Enumeration started, device is being configured.';
+        return uiText(
+          context,
+          'Enumeration started, device is being configured.',
+        );
       case 'addressed':
-        return 'Device has been addressed by host, configuration in progress.';
+        return uiText(
+          context,
+          'Device has been addressed by host, configuration in progress.',
+        );
       default:
-        return 'Unknown UDC state: $state';
+        return uiText(context, 'Unknown UDC state: $state');
     }
   }
 
@@ -294,12 +320,12 @@ class _UdcStateCard extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: stateColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
@@ -310,12 +336,8 @@ class _UdcStateCard extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    _getStateIcon(state),
-                    size: 32,
-                    color: stateColor,
-                  ),
-                  const SizedBox(width: 16),
+                  Icon(_getStateIcon(state), size: 32, color: stateColor),
+                  SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,9 +350,9 @@ class _UdcStateCard extends ConsumerWidget {
                             color: stateColor,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: 6),
                         Text(
-                          _getStateDescription(state),
+                          _getStateDescription(context, state),
                           style: TextStyle(
                             fontSize: 13,
                             color: cs.onSurfaceVariant,
@@ -338,7 +360,7 @@ class _UdcStateCard extends ConsumerWidget {
                           ),
                         ),
                         if (hid.sessionArmed && hid.pcConnected) ...[
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6),
                           HostOsLabel(
                             diagnostic: host,
                             showTitle: true,
@@ -351,9 +373,9 @@ class _UdcStateCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
@@ -361,10 +383,10 @@ class _UdcStateCard extends ConsumerWidget {
               child: Row(
                 children: [
                   Icon(Icons.info_outline, size: 16, color: cs.primary),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'USB status refreshes automatically.',
+                      uiText(context, 'USB status refreshes automatically.'),
                       style: TextStyle(
                         fontSize: 11,
                         color: cs.onSurfaceVariant,
@@ -385,10 +407,7 @@ class _DeviceInfoCard extends StatelessWidget {
   final DeviceSnapshot snapshot;
   final Function(String, String) onCopy;
 
-  const _DeviceInfoCard({
-    required this.snapshot,
-    required this.onCopy,
-  });
+  const _DeviceInfoCard({required this.snapshot, required this.onCopy});
 
   @override
   Widget build(BuildContext context) {
@@ -401,10 +420,10 @@ class _DeviceInfoCard extends StatelessWidget {
           for (int i = 0; i < entries.length; i++) ...[
             _InfoRow(
               label: entries[i].key,
-              value: entries[i].value ?? 'N/A',
+              value: entries[i].value ?? uiText(context, 'N/A'),
               onCopy: () => onCopy(entries[i].value ?? '', entries[i].key),
             ),
-            if (i != entries.length - 1) const Divider(height: 1),
+            if (i != entries.length - 1) Divider(height: 1),
           ],
         ],
       ),
@@ -430,7 +449,7 @@ class _InfoRow extends StatelessWidget {
     return InkWell(
       onTap: onCopy,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -438,13 +457,10 @@ class _InfoRow extends StatelessWidget {
               flex: 2,
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Expanded(
               flex: 3,
               child: Row(
@@ -460,7 +476,7 @@ class _InfoRow extends StatelessWidget {
                       textAlign: TextAlign.right,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Icon(Icons.copy, size: 14, color: cs.onSurfaceVariant),
                 ],
               ),
@@ -504,62 +520,67 @@ class _DiagnosticsCardState extends State<_DiagnosticsCard> {
     final udcList =
         (widget.diagnostics['udcList'] as List<dynamic>?)?.cast<String>() ?? [];
     final configfsBases =
-        (widget.diagnostics['configfsBases'] as List<dynamic>?)?.cast<String>() ??
-            [];
+        (widget.diagnostics['configfsBases'] as List<dynamic>?)
+            ?.cast<String>() ??
+        [];
     final existingGadgets =
         (widget.diagnostics['existingGadgetsInConfig'] as List<dynamic>?)
-                ?.cast<String>() ??
-            [];
+            ?.cast<String>() ??
+        [];
     final rawLines =
         (widget.diagnostics['kernelConfigRawFirstLines'] as List<dynamic>?)
-                ?.cast<String>() ??
-            [];
+            ?.cast<String>() ??
+        [];
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (rootId != null) ...[
               _DiagnosticItem(
                 icon: Icons.admin_panel_settings,
-                label: 'Root Shell ID',
+                label: uiText(context, 'Root Shell ID'),
                 value: rootId,
                 isMonospace: true,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (udcList.isNotEmpty) ...[
               _DiagnosticList(
                 icon: Icons.developer_board,
-                label: 'UDC Controllers',
+                label: uiText(context, 'UDC Controllers'),
                 items: udcList,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (configfsBases.isNotEmpty) ...[
               _DiagnosticList(
                 icon: Icons.folder_open,
-                label: 'ConfigFS Mount Points',
+                label: uiText(context, 'ConfigFS Mount Points'),
                 items: configfsBases,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (existingGadgets.isNotEmpty) ...[
               _DiagnosticList(
                 icon: Icons.usb,
-                label: 'Active Gadget Directories',
+                label: uiText(context, 'Active Gadget Directories'),
                 items: existingGadgets,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (kernelConfig != null && kernelConfig.isNotEmpty) ...[
               _ExpandableSection(
-                title: 'Kernel Config Flags (${kernelConfig.length})',
+                title: uiText(
+                  context,
+                  'Kernel Config Flags (${kernelConfig.length})',
+                ),
                 icon: Icons.settings_system_daydream,
                 isExpanded: _kernelExpanded,
-                onToggle: () => setState(() => _kernelExpanded = !_kernelExpanded),
+                onToggle: () =>
+                    setState(() => _kernelExpanded = !_kernelExpanded),
                 child: Column(
                   children: kernelConfig.entries.map((entry) {
                     return _KernelConfigRow(
@@ -569,14 +590,15 @@ class _DiagnosticsCardState extends State<_DiagnosticsCard> {
                   }).toList(),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (paths != null && paths.isNotEmpty) ...[
               _ExpandableSection(
-                title: 'System Paths',
+                title: uiText(context, 'System Paths'),
                 icon: Icons.folder_special,
                 isExpanded: _pathsExpanded,
-                onToggle: () => setState(() => _pathsExpanded = !_pathsExpanded),
+                onToggle: () =>
+                    setState(() => _pathsExpanded = !_pathsExpanded),
                 child: Column(
                   children: paths.entries.map((entry) {
                     return _PathRow(
@@ -586,16 +608,19 @@ class _DiagnosticsCardState extends State<_DiagnosticsCard> {
                   }).toList(),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
             if (rawLines.isNotEmpty) ...[
               _ExpandableSection(
-                title: 'Raw Kernel Config (${rawLines.length} lines)',
+                title: uiText(
+                  context,
+                  'Raw Kernel Config (${rawLines.length} lines)',
+                ),
                 icon: Icons.code,
                 isExpanded: _rawExpanded,
                 onToggle: () => setState(() => _rawExpanded = !_rawExpanded),
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
@@ -604,7 +629,7 @@ class _DiagnosticsCardState extends State<_DiagnosticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: rawLines.map((line) {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: EdgeInsets.only(bottom: 4),
                         child: Text(
                           line,
                           style: TextStyle(
@@ -647,19 +672,16 @@ class _DiagnosticItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 18, color: cs.primary),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 value,
                 style: TextStyle(
@@ -697,43 +719,42 @@ class _DiagnosticList extends StatelessWidget {
         Row(
           children: [
             Icon(icon, size: 18, color: cs.primary),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Text(
               label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        ...items.map((item) => Padding(
-              padding: const EdgeInsets.only(left: 30, bottom: 4),
-              child: Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: cs.primary,
-                      shape: BoxShape.circle,
+        SizedBox(height: 8),
+        ...items.map(
+          (item) => Padding(
+            padding: EdgeInsets.only(left: 30, bottom: 4),
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cs.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -765,18 +786,15 @@ class _ExpandableSection extends StatelessWidget {
           onTap: onToggle,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
                 Icon(icon, size: 18, color: cs.primary),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                 ),
                 Icon(
@@ -788,12 +806,10 @@ class _ExpandableSection extends StatelessWidget {
           ),
         ),
         if (isExpanded) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Container(
-            constraints: const BoxConstraints(maxHeight: 300),
-            child: SingleChildScrollView(
-              child: child,
-            ),
+            constraints: BoxConstraints(maxHeight: 300),
+            child: SingleChildScrollView(child: child),
           ),
         ],
       ],
@@ -805,10 +821,7 @@ class _KernelConfigRow extends StatelessWidget {
   final String configKey;
   final String value;
 
-  const _KernelConfigRow({
-    required this.configKey,
-    required this.value,
-  });
+  const _KernelConfigRow({required this.configKey, required this.value});
 
   Color _getValueColor(BuildContext context, String value) {
     final cs = Theme.of(context).colorScheme;
@@ -828,9 +841,9 @@ class _KernelConfigRow extends StatelessWidget {
     final valueColor = _getValueColor(context, value);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: 8),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(6),
@@ -842,14 +855,14 @@ class _KernelConfigRow extends StatelessWidget {
               flex: 3,
               child: Text(
                 configKey,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               flex: 2,
               child: Text(
@@ -874,30 +887,24 @@ class _PathRow extends StatelessWidget {
   final String label;
   final String path;
 
-  const _PathRow({
-    required this.label,
-    required this.path,
-  });
+  const _PathRow({required this.label, required this.path});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(6),
@@ -905,7 +912,7 @@ class _PathRow extends StatelessWidget {
             child: Row(
               children: [
                 Icon(Icons.folder, size: 14, color: cs.primary),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     path,
@@ -939,7 +946,7 @@ class _CompatibilityCard extends StatelessWidget {
           ? cs.primaryContainer.withOpacity(0.3)
           : cs.errorContainer.withOpacity(0.3),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -950,24 +957,37 @@ class _CompatibilityCard extends StatelessWidget {
                   color: isPhysical ? cs.primary : cs.error,
                   size: 24,
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    isPhysical ? 'Physical Device Detected' : 'Emulator Detected',
+                    uiText(
+                      context,
+                      isPhysical
+                          ? 'Physical Device Detected'
+                          : 'Emulator Detected',
+                    ),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
-                      color: isPhysical ? cs.onPrimaryContainer : cs.onErrorContainer,
+                      color: isPhysical
+                          ? cs.onPrimaryContainer
+                          : cs.onErrorContainer,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Text(
               isPhysical
-                  ? 'This is a physical device - the recommended environment for USB gadget operations. All HID features should work as expected.'
-                  : 'This appears to be an emulator. Emulators typically cannot validate USB gadget/ConfigFS behavior. Use a physical rooted device for real HID operations.',
+                  ? uiText(
+                      context,
+                      'This is a physical device - the recommended environment for USB gadget operations. All HID features should work as expected.',
+                    )
+                  : uiText(
+                      context,
+                      'This appears to be an emulator. Emulators typically cannot validate USB gadget/ConfigFS behavior. Use a physical rooted device for real HID operations.',
+                    ),
               style: TextStyle(
                 fontSize: 13,
                 color: isPhysical
@@ -976,9 +996,9 @@ class _CompatibilityCard extends StatelessWidget {
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: cs.surface.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(8),
@@ -989,9 +1009,9 @@ class _CompatibilityCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.checklist, size: 16, color: cs.primary),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Requirements for Real HID',
+                      SizedBox(width: 8),
+                      Text(
+                        uiText(context, 'Requirements for Real HID'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
@@ -999,25 +1019,31 @@ class _CompatibilityCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   _RequirementBullet(
                     icon: Icons.security,
-                    text: 'Root access (Magisk, KernelSU, or SuperSU)',
+                    text: uiText(
+                      context,
+                      'Root access (Magisk, KernelSU, or SuperSU)',
+                    ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   _RequirementBullet(
                     icon: Icons.usb,
-                    text: 'USB gadget / ConfigFS kernel support',
+                    text: uiText(
+                      context,
+                      'USB gadget / ConfigFS kernel support',
+                    ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   _RequirementBullet(
                     icon: Icons.cable,
-                    text: 'USB OTG cable or USB-C data cable',
+                    text: uiText(context, 'USB OTG cable or USB-C data cable'),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   _RequirementBullet(
                     icon: Icons.computer,
-                    text: 'Target host with USB HID support',
+                    text: uiText(context, 'Target host with USB HID support'),
                   ),
                 ],
               ),
@@ -1033,10 +1059,7 @@ class _RequirementBullet extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _RequirementBullet({
-    required this.icon,
-    required this.text,
-  });
+  const _RequirementBullet({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -1046,7 +1069,7 @@ class _RequirementBullet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 14, color: cs.primary),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
@@ -1066,10 +1089,7 @@ class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const _SectionTitle({
-    required this.icon,
-    required this.title,
-  });
+  const _SectionTitle({required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -1078,14 +1098,14 @@ class _SectionTitle extends StatelessWidget {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: cs.primaryContainer.withOpacity(0.5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, size: 20, color: cs.primary),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
@@ -1105,19 +1125,18 @@ class _ErrorView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline, size: 64, color: cs.error),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Text(
-              'Failed to Load Device Info',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              uiText(context, 'Failed to Load Device Info'),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               error,
               textAlign: TextAlign.center,
@@ -1142,23 +1161,23 @@ class _ErrorCard extends StatelessWidget {
     return Card(
       color: cs.errorContainer.withOpacity(0.3),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Row(
           children: [
             Icon(Icons.error_outline, color: cs.error),
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Failed to Load Diagnostics',
+                    uiText(context, 'Failed to Load Diagnostics'),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: cs.onErrorContainer,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     error,
                     style: TextStyle(

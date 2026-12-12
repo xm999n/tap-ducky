@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -39,7 +41,9 @@ class _LocalDraftDialogState extends State<LocalDraftDialog> {
   Future<void> _generate() async {
     final prompt = _prompt.text.trim();
     if (prompt.isEmpty) {
-      setState(() => _error = 'Describe what the script should do.');
+      setState(
+        () => _error = uiText(context, 'Describe what the script should do.'),
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -54,14 +58,19 @@ class _LocalDraftDialogState extends State<LocalDraftDialog> {
       if (mounted) {
         setState(
           () => _error = e.message.isEmpty
-              ? 'The model returned an unusable draft. Try rephrasing the request.'
+              ? uiText(
+                  context,
+                  'The model returned an unusable draft. Try rephrasing the request.',
+                )
               : e.message,
         );
       }
     } on PlatformException catch (e) {
       if (mounted) {
         setState(
-          () => _error = e.message ?? 'The model could not generate a draft.',
+          () => _error =
+              e.message ??
+              uiText(context, 'The model could not generate a draft.'),
         );
       }
     } finally {
@@ -73,8 +82,8 @@ class _LocalDraftDialogState extends State<LocalDraftDialog> {
   Widget build(BuildContext context) {
     final draft = _draft;
     return ConfigurationPage(
-      title: draft == null ? 'Draft with AI' : 'Review draft',
-      actionLabel: draft == null ? 'Generate' : 'Use draft',
+      title: uiText(context, draft == null ? 'Draft with AI' : 'Review draft'),
+      actionLabel: uiText(context, draft == null ? 'Generate' : 'Use draft'),
       onAction: draft == null
           ? (_generating ? null : _generate)
           : () => Navigator.pop<DraftApplication>(context, (
@@ -93,43 +102,51 @@ class _LocalDraftDialogState extends State<LocalDraftDialog> {
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: 'Request',
-                hintText: 'Describe what the script should do',
+                labelText: uiText(context, 'Request'),
+                hintText: uiText(context, 'Describe what the script should do'),
                 errorText: _error,
                 errorMaxLines: 4,
               ),
             ),
             if (_generating) ...[
-              const LinearProgressIndicator(semanticsLabel: 'Generating draft'),
-              const SizedBox(height: 8),
-              const Text('Drafting on this device…'),
+              LinearProgressIndicator(
+                semanticsLabel: uiText(context, 'Generating draft'),
+              ),
+              SizedBox(height: 8),
+              Text(uiText(context, 'Drafting on this device…')),
             ],
           ] else ...[
             TextButton.icon(
               onPressed: () => setState(() => _draft = null),
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit request'),
+              icon: Icon(Icons.edit_outlined),
+              label: Text(uiText(context, 'Edit request')),
             ),
             if (widget.editingExisting || widget.replacing)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Replace script only'),
+                title: Text(uiText(context, 'Replace script only')),
                 subtitle: Text(
                   _scriptOnly
-                      ? 'Keep the current name, description, and tags.'
-                      : 'Use the draft’s name, description, and tags too.',
+                      ? uiText(
+                          context,
+                          'Keep the current name, description, and tags.',
+                        )
+                      : uiText(
+                          context,
+                          'Use the draft’s name, description, and tags too.',
+                        ),
                 ),
                 value: _scriptOnly,
                 onChanged: (value) => setState(() => _scriptOnly = value),
               ),
             Text(draft.title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(draft.description),
             if (draft.tags.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('Tags: ${draft.tags.join(', ')}'),
+              SizedBox(height: 8),
+              Text(uiText(context, 'Tags: ${draft.tags.join(', ')}')),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             DuckyScriptText(draft.script, selectable: true),
           ],
         ],

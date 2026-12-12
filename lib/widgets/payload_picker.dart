@@ -1,3 +1,5 @@
+import '../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/payload.dart';
@@ -20,13 +22,13 @@ class PayloadPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = selected?.name;
     return Tooltip(
-      message: name ?? 'Choose a payload',
+      message: name ?? uiText(context, 'Choose a payload'),
       excludeFromSemantics: true,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           alignment: AlignmentDirectional.centerStart,
-          minimumSize: const Size(0, 56),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          minimumSize: Size(0, 56),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: payloads.isEmpty
@@ -49,12 +51,12 @@ class PayloadPicker extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Payload',
+                    uiText(context, 'Payload'),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
-                    name ?? 'Choose a payload',
+                    name ?? uiText(context, 'Choose a payload'),
                     style: Theme.of(context).textTheme.bodyMedium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -62,8 +64,8 @@ class PayloadPicker extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 6),
-            const Icon(Icons.arrow_drop_down),
+            SizedBox(width: 6),
+            Icon(Icons.arrow_drop_down),
           ],
         ),
       ),
@@ -104,47 +106,47 @@ class _PayloadPickerPageState extends State<_PayloadPickerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('Choose payload'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'Choose payload')),
       ),
       body: SafeArea(
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: BoxConstraints(maxWidth: 640),
             child: CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
                   sliver: SliverToBoxAdapter(
                     child: TextField(
                       controller: _search,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
-                        labelText: 'Search payloads',
-                        prefixIcon: const Icon(Icons.search),
-                        border: const OutlineInputBorder(),
+                        labelText: uiText(context, 'Search payloads'),
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
                         suffixIcon: _query.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Clear search',
+                                tooltip: uiText(context, 'Clear search'),
                                 onPressed: () {
                                   _search.clear();
                                   setState(() => _query = '');
                                 },
-                                icon: const Icon(Icons.clear),
+                                icon: Icon(Icons.clear),
                               ),
                       ),
                     ),
                   ),
                 ),
                 if (matches.isEmpty)
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Text(
-                        'No matching payloads',
+                        uiText(context, 'No matching payloads'),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -171,7 +173,7 @@ class _PayloadPickerPageState extends State<_PayloadPickerPage> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                          trailing: selected ? const Icon(Icons.check) : null,
+                          trailing: selected ? Icon(Icons.check) : null,
                           selected: selected,
                           onTap: () => Navigator.pop(context, payload),
                         ),

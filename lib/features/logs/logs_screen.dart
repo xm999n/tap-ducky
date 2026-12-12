@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -27,45 +29,66 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Logs'),
+        title: Text(uiText(context, 'Logs')),
         actions: [
           PopupMenuButton<String>(
             onSelected: (v) async {
               if (v == 'export') {
-                final items = async.value ?? const <LogEntry>[];
+                final items = async.value ?? <LogEntry>[];
                 await _export(items);
               } else if (v == 'clear') {
                 final ok = await showConfirmDialog(
                   context,
-                  title: 'Clear logs',
-                  message: 'Delete all stored logs?',
-                  confirmLabel: 'Clear',
+                  title: uiText(context, 'Clear logs'),
+                  message: uiText(context, 'Delete all stored logs?'),
+                  confirmLabel: uiText(context, 'Clear'),
                   dangerous: true,
                 );
                 if (!ok) return;
                 await ref.read(logsControllerProvider.notifier).clear();
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'export', child: Text('Export')),
-              PopupMenuItem(value: 'clear', child: Text('Clear all')),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'export',
+                child: Text(uiText(context, 'Export')),
+              ),
+              PopupMenuItem(
+                value: 'clear',
+                child: Text(uiText(context, 'Clear all')),
+              ),
             ],
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
+          preferredSize: Size.fromHeight(56),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Row(
               children: [
                 DropdownButton<String>(
                   value: _level,
-                  items: const [
-                    DropdownMenuItem(value: 'all', child: Text('All levels')),
-                    DropdownMenuItem(value: 'info', child: Text('Info')),
-                    DropdownMenuItem(value: 'debug', child: Text('Debug')),
-                    DropdownMenuItem(value: 'warn', child: Text('Warnings')),
-                    DropdownMenuItem(value: 'error', child: Text('Errors')),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'all',
+                      child: Text(uiText(context, 'All levels')),
+                    ),
+                    DropdownMenuItem(
+                      value: 'info',
+                      child: Text(uiText(context, 'Info')),
+                    ),
+                    DropdownMenuItem(
+                      value: 'debug',
+                      child: Text(uiText(context, 'Debug')),
+                    ),
+                    DropdownMenuItem(
+                      value: 'warn',
+                      child: Text(uiText(context, 'Warnings')),
+                    ),
+                    DropdownMenuItem(
+                      value: 'error',
+                      child: Text(uiText(context, 'Errors')),
+                    ),
                   ],
                   onChanged: (v) => setState(() => _level = v ?? 'all'),
                 ),
@@ -75,21 +98,32 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
         ),
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('Failed to load logs: $e')),
+        loading: () => Center(child: CircularProgressIndicator()),
+        error: (e, st) =>
+            Center(child: Text(uiText(context, 'Failed to load logs: $e'))),
         data: (items) {
-          final filtered = _level == 'all' ? items : items.where((e) => e.level == _level).toList();
+          final filtered = _level == 'all'
+              ? items
+              : items.where((e) => e.level == _level).toList();
           if (filtered.isEmpty) {
             return EmptyState(
-              title: items.isEmpty ? 'No logs yet' : 'No matching logs',
-              subtitle: items.isEmpty ? 'Run a payload to generate logs.' : 'Change the level filter to see more entries.',
+              title: uiText(
+                context,
+                items.isEmpty ? 'No logs yet' : 'No matching logs',
+              ),
+              subtitle: uiText(
+                context,
+                items.isEmpty
+                    ? 'Run a payload to generate logs.'
+                    : 'Change the level filter to see more entries.',
+              ),
               icon: Icons.list_alt_outlined,
             );
           }
 
           return ListView.separated(
             itemCount: filtered.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            separatorBuilder: (_, __) => Divider(height: 1),
             itemBuilder: (context, i) {
               final e = filtered[i];
               final local = e.timestamp.toLocal();
@@ -97,14 +131,24 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
               final date = formats.formatCompactDate(local);
               final time = formats.formatTimeOfDay(
                 TimeOfDay.fromDateTime(local),
-                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                  context,
+                ),
               );
               final payloadName = e.payloadName;
               return ListTile(
                 leading: Icon(_iconFor(e.level, e.success)),
-                title: Text(e.message, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Text(payloadName == null ? '$date · $time' : '$date · $time · $payloadName'),
-                onTap: () => context.push('${const LogsRoute().location}/${e.id}'),
+                title: Text(
+                  e.message,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  payloadName == null
+                      ? '$date · $time'
+                      : '$date · $time · $payloadName',
+                ),
+                onTap: () => context.push('${LogsRoute().location}/${e.id}'),
               );
             },
           );
@@ -134,7 +178,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
       'exportedAt': DateTime.now().toIso8601String(),
       'items': items.map((e) => e.toJson()).toList(),
     };
-    final data = const JsonEncoder.withIndent('  ').convert(pack);
-    await Share.share(data, subject: 'TapDucky logs export');
+    final data = JsonEncoder.withIndent('  ').convert(pack);
+    await Share.share(data, subject: uiText(context, 'TapDucky logs export'));
   }
 }

@@ -1,4 +1,8 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:async';
+
+import '../../l10n/app_localizations.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,10 +57,9 @@ class DashboardScreen extends ConsumerWidget {
     final hidNow = ref.read(hidStatusControllerProvider);
     if (!hidNow.sessionArmed) return;
 
-    await ref.read(executionControllerProvider.notifier).runPayload(
-          payload,
-          const <String, String>{},
-        );
+    await ref
+        .read(executionControllerProvider.notifier)
+        .runPayload(payload, <String, String>{});
   }
 
   @override
@@ -67,24 +70,22 @@ class DashboardScreen extends ConsumerWidget {
 
     if (hid.isInitializing) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('TapDucky'),
-        ),
+        appBar: AppBar(title: Text('TapDucky')),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 48,
                 height: 48,
                 child: CircularProgressIndicator(strokeWidth: 3),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               Text(
-                'Checking system status...',
+                uiText(context, 'Checking system status...'),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -95,41 +96,40 @@ class DashboardScreen extends ConsumerWidget {
     if (!hid.rootAvailable && !hid.usbRestoring) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('TapDucky'),
+          title: Text('TapDucky'),
           actions: [
             IconButton(
-              tooltip: 'Device Info',
-              onPressed: () => context.push(const DeviceRoute().location),
-              icon: const Icon(Icons.phone_android),
+              tooltip: AppLocalizations.of(context)!.deviceInfo,
+              onPressed: () => context.push(DeviceRoute().location),
+              icon: Icon(Icons.phone_android),
             ),
           ],
         ),
-        body: const SingleChildScrollView(
-          child: RootRequiredCard(),
-        ),
+        body: SingleChildScrollView(child: RootRequiredCard()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TapDucky'),
+        title: Text('TapDucky'),
         actions: [
           if (exec.isRunning)
             IconButton(
-              tooltip: 'Panic Stop',
-              onPressed: () => ref.read(executionControllerProvider.notifier).panicStop(),
-              icon: const Icon(Icons.warning_amber_rounded),
+              tooltip: AppLocalizations.of(context)!.panicStop,
+              onPressed: () =>
+                  ref.read(executionControllerProvider.notifier).panicStop(),
+              icon: Icon(Icons.warning_amber_rounded),
               color: Theme.of(context).colorScheme.error,
             ),
           IconButton(
-            tooltip: 'Logs',
-            onPressed: () => context.push(const LogsRoute().location),
-            icon: const Icon(Icons.list_alt),
+            tooltip: AppLocalizations.of(context)!.logs,
+            onPressed: () => context.push(LogsRoute().location),
+            icon: Icon(Icons.list_alt),
           ),
           IconButton(
-            tooltip: 'Device',
-            onPressed: () => context.push(const DeviceRoute().location),
-            icon: const Icon(Icons.phone_android),
+            tooltip: AppLocalizations.of(context)!.device,
+            onPressed: () => context.push(DeviceRoute().location),
+            icon: Icon(Icons.phone_android),
           ),
         ],
       ),
@@ -138,52 +138,57 @@ class DashboardScreen extends ConsumerWidget {
           ref.invalidate(payloadsControllerProvider);
           ref.invalidate(schedulerControllerProvider);
           ref.invalidate(storageLootControllerProvider);
-          await Future.delayed(const Duration(milliseconds: 500));
+          await Future.delayed(Duration(milliseconds: 500));
         },
         child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: EdgeInsets.symmetric(vertical: 12),
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: _HeroStatusCard(
                 hid: hid,
                 exec: exec,
                 onArmToggle: () => toggleUsbSession(context, ref),
-                onStop: exec.isRunning ? () => ref.read(executionControllerProvider.notifier).stop() : null,
+                onStop: exec.isRunning
+                    ? () =>
+                          ref.read(executionControllerProvider.notifier).stop()
+                    : null,
               ),
             ),
-            const SizedBox(height: 12),
-            const Padding(
+            SizedBox(height: 12),
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: _StorageLootCard(),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             SectionHeader(
-              title: 'Recent payloads',
+              title: uiText(context, 'Recent payloads'),
               trailing: payloadsAsync.value?.isNotEmpty == true
                   ? TextButton(
-                      onPressed: () => context.go(const PayloadsRoute().location),
-                      child: const Text('View all'),
+                      onPressed: () => context.go(PayloadsRoute().location),
+                      child: Text(uiText(context, 'View all')),
                     )
                   : null,
             ),
             payloadsAsync.when(
-              loading: () => const Padding(
+              loading: () => Padding(
                 padding: EdgeInsets.all(20),
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (e, st) => Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text('Failed to load payloads: $e'),
+                padding: EdgeInsets.all(20),
+                child: Text(uiText(context, 'Failed to load payloads: $e')),
               ),
               data: (payloads) {
                 final top = payloads.take(5).toList();
                 if (top.isEmpty) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 16),
                     child: _EmptyPayloadsCard(
-                      onCreateTap: () => context.go('${const PayloadsRoute().location}/new'),
-                      onOpenStoreTap: () => context.go(const PayloadsStoreRoute().location),
+                      onCreateTap: () =>
+                          context.go('${PayloadsRoute().location}/new'),
+                      onOpenStoreTap: () =>
+                          context.go(PayloadsStoreRoute().location),
                     ),
                   );
                 }
@@ -192,10 +197,15 @@ class DashboardScreen extends ConsumerWidget {
                   children: [
                     for (final p in top)
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
                         child: _PayloadCard(
                           payload: p,
-                          onTap: () => context.go('${const PayloadsRoute().location}/${p.id}/edit'),
+                          onTap: () => context.go(
+                            '${PayloadsRoute().location}/${p.id}/edit',
+                          ),
                           onRun: exec.isRunning || hid.usbRestoring
                               ? null
                               : () {
@@ -225,25 +235,26 @@ class _StorageLootCard extends ConsumerWidget {
     String subtitle;
 
     if (snapshot.hasError) {
-      subtitle = 'Storage details unavailable';
+      subtitle = uiText(context, 'Storage details unavailable');
     } else if (!snapshot.hasValue) {
-      subtitle = 'Checking the storage image…';
+      subtitle = uiText(context, 'Checking the storage image…');
     } else {
       final data = snapshot.requireValue;
       final storage = data.storage;
       final loot = data.loot;
       hasLoot = loot.exists && loot.sizeBytes > 0;
       final storageText = !storage.exists
-          ? 'No storage image'
+          ? uiText(context, 'No storage image')
           : !storage.readable
-              ? 'Unreadable image'
-              : '${formatByteCount(storage.usedBytes)} of '
-                  '${formatByteCount(storage.totalBytes)} used'
-                  '${storage.fileCount > 0 ? ' · ${storage.fileCount} '
-                      '${storage.fileCount == 1 ? 'file' : 'files'}' : ''}'
-                  '${storage.truncated ? ' · partial' : ''}';
-      final lootText =
-          hasLoot ? 'Loot ${formatByteCount(loot.sizeBytes)}' : 'No loot';
+          ? uiText(context, 'Unreadable image')
+          : '${formatByteCount(storage.usedBytes)} ${uiText(context, 'of')} '
+                '${formatByteCount(storage.totalBytes)} ${uiText(context, 'used')}'
+                '${storage.fileCount > 0 ? ' · ${storage.fileCount} '
+                          '${uiText(context, storage.fileCount == 1 ? 'file' : 'files')}' : ''}'
+                '${storage.truncated ? ' · ${uiText(context, 'partial')}' : ''}';
+      final lootText = hasLoot
+          ? '${uiText(context, 'Loot')} ${formatByteCount(loot.sizeBytes)}'
+          : uiText(context, 'No loot');
       subtitle = '$storageText · $lootText';
     }
 
@@ -256,13 +267,13 @@ class _StorageLootCard extends ConsumerWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => context.push(const StorageLootRoute().location),
+        onTap: () => context.push(StorageLootRoute().location),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: cs.primaryContainer.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(12),
@@ -272,7 +283,7 @@ class _StorageLootCard extends ConsumerWidget {
                   color: cs.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,17 +292,15 @@ class _StorageLootCard extends ConsumerWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            'Storage & loot',
+                            uiText(context, 'Storage & loot'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                         if (hasLoot) ...[
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Container(
                             width: 7,
                             height: 7,
@@ -303,7 +312,7 @@ class _StorageLootCard extends ConsumerWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       subtitle,
                       maxLines: 2,
@@ -338,88 +347,93 @@ class _HeroStatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final subtitle = _statusDetail();
+    final subtitle = _statusDetail(context);
     final host = ref.watch(hostOsControllerProvider);
-    final restorePhase = hid.usbRestoring && hid.usbRestorePhase == UsbRestorePhase.idle
+    final restorePhase =
+        hid.usbRestoring && hid.usbRestorePhase == UsbRestorePhase.idle
         ? UsbRestorePhase.restoring
         : hid.usbRestorePhase;
-    final restoreBlocked = hid.usbRestoring && (!hid.rootAvailable || !hid.hidSupported);
-    final showStatusIcon = restorePhase == UsbRestorePhase.idle ||
+    final restoreBlocked =
+        hid.usbRestoring && (!hid.rootAvailable || !hid.hidSupported);
+    final showStatusIcon =
+        restorePhase == UsbRestorePhase.idle ||
         MediaQuery.textScalerOf(context).scale(16) <= 24;
     final live = ref.watch(runObservationProvider);
     final observation = live?.id == exec.executionId ? live : null;
-    final showProgress = observation?.determinate == true && observation?.waitUntil == null;
+    final showProgress =
+        observation?.determinate == true && observation?.waitUntil == null;
 
     String statusText;
     IconData statusIcon;
     Color statusColor;
 
     if (restoreBlocked) {
-      statusText = 'USB restoration paused';
+      statusText = uiText(context, 'USB restoration paused');
       statusIcon = Icons.error_outline;
       statusColor = cs.error;
     } else if (restorePhase != UsbRestorePhase.idle) {
       statusText = switch (restorePhase) {
-        UsbRestorePhase.verifying => 'Verifying original USB settings...',
+        UsbRestorePhase.verifying => uiText(
+          context,
+          'Verifying original USB settings...',
+        ),
         UsbRestorePhase.waitingForUnplug ||
         UsbRestorePhase.verified ||
-        UsbRestorePhase.finished =>
-          'Session disarmed',
-        UsbRestorePhase.failed => 'USB restoration incomplete',
-        _ => 'Restoring original USB settings...',
+        UsbRestorePhase.finished => uiText(context, 'Session disarmed'),
+        UsbRestorePhase.failed => uiText(context, 'USB restoration incomplete'),
+        _ => uiText(context, 'Restoring original USB settings...'),
       };
       (statusIcon, statusColor) = switch (restorePhase) {
         UsbRestorePhase.waitingForUnplug ||
         UsbRestorePhase.verified ||
-        UsbRestorePhase.finished =>
-          (Icons.lock_outline, cs.tertiary),
+        UsbRestorePhase.finished => (Icons.lock_outline, cs.tertiary),
         UsbRestorePhase.failed => (Icons.error_outline, cs.error),
         _ => (Icons.settings_input_component, cs.tertiary),
       };
     } else if (!hid.rootAvailable || (!hid.hidSupported && !hid.bleSupported)) {
-      statusText = 'System Not Ready';
+      statusText = uiText(context, 'System Not Ready');
       statusIcon = Icons.error_outline;
       statusColor = cs.error;
     } else if (hid.externalSession) {
-      statusText = 'USB already enabled in another app';
+      statusText = uiText(context, 'USB already enabled in another app');
       statusIcon = Icons.usb;
       statusColor = cs.tertiary;
     } else if (!hid.sessionArmed) {
-      statusText = 'Session disarmed';
+      statusText = uiText(context, 'Session disarmed');
       statusIcon = Icons.lock_outline;
       statusColor = cs.tertiary;
     } else if (hid.isBleActive) {
       if (exec.isRunning) {
-        statusText = 'Executing';
+        statusText = uiText(context, 'Executing');
         statusIcon = Icons.play_arrow;
         statusColor = cs.primary;
       } else if (hid.bleConnected) {
-        statusText = 'Bluetooth LE connected';
+        statusText = uiText(context, 'Bluetooth LE connected');
         statusIcon = Icons.bluetooth_connected;
         statusColor = cs.success;
       } else if (hid.bleAdvertising) {
-        statusText = 'Bluetooth LE advertising';
+        statusText = uiText(context, 'Bluetooth LE advertising');
         statusIcon = Icons.bluetooth_searching;
         statusColor = cs.tertiary;
       } else {
-        statusText = 'Bluetooth LE idle';
+        statusText = uiText(context, 'Bluetooth LE idle');
         statusIcon = Icons.bluetooth_disabled;
         statusColor = cs.warning;
       }
     } else if (hid.pcConnected && (!hid.gadgetBound || !hid.deviceConnected)) {
-      statusText = 'USB host connected · HID pending';
+      statusText = uiText(context, 'USB host connected · HID pending');
       statusIcon = Icons.usb;
       statusColor = cs.tertiary;
     } else if (!hid.gadgetBound || !hid.deviceConnected) {
-      statusText = 'Armed · Waiting for host';
+      statusText = uiText(context, 'Armed · Waiting for host');
       statusIcon = Icons.usb;
       statusColor = cs.warning;
     } else if (exec.isRunning) {
-      statusText = 'Executing';
+      statusText = uiText(context, 'Executing');
       statusIcon = Icons.play_arrow;
       statusColor = cs.primary;
     } else {
-      statusText = 'Ready';
+      statusText = uiText(context, 'Ready');
       statusIcon = Icons.usb;
       statusColor = cs.success;
     }
@@ -427,21 +441,21 @@ class _HeroStatusCard extends ConsumerWidget {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           children: [
             Row(
               children: [
                 if (showStatusIcon) ...[
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: statusColor.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(statusIcon, size: 32, color: statusColor),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                 ],
                 Expanded(
                   child: Column(
@@ -451,17 +465,19 @@ class _HeroStatusCard extends ConsumerWidget {
                         liveRegion: restorePhase != UsbRestorePhase.idle,
                         child: Text(
                           statusText,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 4),
-                        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+                        SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                       ],
                       if (hid.sessionArmed && hid.pcConnected) ...[
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         HostOsLabel(
                           diagnostic: host,
                           showTitle: true,
@@ -475,7 +491,7 @@ class _HeroStatusCard extends ConsumerWidget {
               ],
             ),
             if (exec.isRunning) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -485,14 +501,14 @@ class _HeroStatusCard extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          exec.payloadName ?? 'Running',
+                          exec.payloadName ?? uiText(context, 'Running'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       if (showProgress) ...[
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12),
                         Text(
                           '${(exec.progress * 100).round()}%',
                           style: TextStyle(
@@ -504,10 +520,10 @@ class _HeroStatusCard extends ConsumerWidget {
                     ],
                   ),
                   if (showProgress) ...[
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     LinearProgressIndicator(value: exec.progress),
                   ],
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   RunStatusText(
                     status: exec.status,
                     observation: observation,
@@ -517,35 +533,36 @@ class _HeroStatusCard extends ConsumerWidget {
               ),
             ],
             if (restoreBlocked || restorePhase == UsbRestorePhase.failed) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Wrap(
                 spacing: 8,
                 children: [
                   if (restoreBlocked)
                     FilledButton(
                       onPressed: () => ref.invalidate(hidStatusProvider),
-                      child: const Text('Recheck device'),
+                      child: Text(uiText(context, 'Recheck device')),
                     )
                   else if (hid.rootAvailable && hid.hidSupported)
                     FilledButton(
                       onPressed: () => _retryRestoration(context, ref),
-                      child: const Text('Retry restoration'),
+                      child: Text(uiText(context, 'Retry restoration')),
                     ),
                   TextButton(
                     onPressed: () => _showRestorationDetails(context),
-                    child: const Text('Details'),
+                    child: Text(uiText(context, 'Details')),
                   ),
                 ],
               ),
             ],
             if (!hid.usbRestoring || exec.isRunning) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Row(
                 children: [
                   if (!hid.usbRestoring)
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: hid.rootAvailable &&
+                        onPressed:
+                            hid.rootAvailable &&
                                 (hid.hidSupported || hid.bleSupported) &&
                                 !hid.externalSession
                             ? onArmToggle
@@ -555,22 +572,34 @@ class _HeroStatusCard extends ConsumerWidget {
                               ? (hid.isBleActive ? Icons.bluetooth : Icons.usb)
                               : Icons.lock_outline,
                         ),
-                        label: Text(hid.externalSession ? 'In use' : hid.sessionArmed ? 'Disarm' : 'Arm Session'),
+                        label: Text(
+                          uiText(
+                            context,
+                            hid.externalSession
+                                ? 'In use'
+                                : hid.sessionArmed
+                                ? 'Disarm'
+                                : 'Arm Session',
+                          ),
+                        ),
                         style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
                     ),
                   if (exec.isRunning) ...[
-                    if (!hid.usbRestoring) const SizedBox(width: 12),
+                    if (!hid.usbRestoring) SizedBox(width: 12),
                     FilledButton.icon(
                       onPressed: onStop,
-                      icon: const Icon(Icons.stop),
-                      label: const Text('Stop'),
+                      icon: Icon(Icons.stop),
+                      label: Text(AppLocalizations.of(context)!.stop),
                       style: FilledButton.styleFrom(
                         backgroundColor: cs.error,
                         foregroundColor: cs.onError,
-                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 20,
+                        ),
                       ),
                     ),
                   ],
@@ -583,34 +612,45 @@ class _HeroStatusCard extends ConsumerWidget {
     );
   }
 
-  String? _statusDetail() {
+  String? _statusDetail(BuildContext context) {
     if (hid.usbRestoring && !hid.rootAvailable) {
-      return 'Grant TapDucky root access, then recheck the device.';
+      return uiText(
+        context,
+        'Grant TapDucky root access, then recheck the device.',
+      );
     }
     if (hid.usbRestoring && !hid.hidSupported) {
-      return 'Android cannot access USB gadget support. Recheck once it is available.';
+      return uiText(
+        context,
+        'Android cannot access USB gadget support. Recheck once it is available.',
+      );
     }
     if (hid.usbRestorePhase == UsbRestorePhase.waitingForUnplug) {
-      return 'USB cleanup is deferred while the cable is connected.';
+      return uiText(
+        context,
+        'USB cleanup is deferred while the cable is connected.',
+      );
     }
     if (hid.usbRestorePhase == UsbRestorePhase.finished ||
         hid.usbRestorePhase == UsbRestorePhase.verified) {
       return null;
     }
-    if (!hid.rootAvailable) return 'Root access required';
+    if (!hid.rootAvailable) return uiText(context, 'Root access required');
     if (hid.isBleActive) {
       if (hid.bleConnected) {
-        final name = hid.bleDeviceName ?? 'Bluetooth LE connected';
+        final name =
+            hid.bleDeviceName ?? uiText(context, 'Bluetooth LE connected');
         return hid.bleReady ? name : '$name · waiting for reports';
       }
-      if (hid.bleAdvertising) return 'Pair from your host';
-      return hid.bleError ?? 'Bluetooth LE is not advertising';
+      if (hid.bleAdvertising) return uiText(context, 'Pair from your host');
+      return hid.bleError ?? uiText(context, 'Bluetooth LE is not advertising');
     }
-    if (!hid.hidSupported) return 'USB gadget support required';
+    if (!hid.hidSupported)
+      return uiText(context, 'USB gadget support required');
     if (hid.usbRestorePhase == UsbRestorePhase.failed) {
       return hid.pcConnected
-          ? 'Unplug the cable, then retry restoration.'
-          : 'Retry to restore the saved USB settings.';
+          ? uiText(context, 'Unplug the cable, then retry restoration.')
+          : uiText(context, 'Retry to restore the saved USB settings.');
     }
     if (hid.usbRestoring) return null;
     final message = hid.message;
@@ -626,26 +666,31 @@ class _HeroStatusCard extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not retry USB restoration')),
+        SnackBar(
+          content: Text(uiText(context, 'Could not retry USB restoration')),
+        ),
       );
     }
   }
 
-  Future<void> _showRestorationDetails(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('USB restoration details'),
-      content: SingleChildScrollView(
-        child: SelectableText(hid.message ?? 'Android reported no details.'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+  Future<void> _showRestorationDetails(BuildContext context) =>
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(uiText(context, 'USB restoration details')),
+          content: SingleChildScrollView(
+            child: SelectableText(
+              hid.message ?? uiText(context, 'Android reported no details.'),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(uiText(context, 'Close')),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 class _PayloadCard extends StatelessWidget {
@@ -668,11 +713,11 @@ class _PayloadCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -682,14 +727,14 @@ class _PayloadCard extends StatelessWidget {
                   color: cs.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       payload.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -697,7 +742,7 @@ class _PayloadCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (payload.description.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       Text(
                         payload.description,
                         style: TextStyle(
@@ -709,13 +754,16 @@ class _PayloadCard extends StatelessWidget {
                       ),
                     ],
                     if (payload.tags.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
                         children: payload.tags.take(3).map<Widget>((tag) {
                           return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: cs.secondaryContainer,
                               borderRadius: BorderRadius.circular(4),
@@ -734,11 +782,11 @@ class _PayloadCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               IconButton.filledTonal(
                 onPressed: onRun,
-                icon: const Icon(Icons.play_arrow),
-                tooltip: 'Run',
+                icon: Icon(Icons.play_arrow),
+                tooltip: AppLocalizations.of(context)!.run,
               ),
             ],
           ),
@@ -749,7 +797,10 @@ class _PayloadCard extends StatelessWidget {
 }
 
 class _EmptyPayloadsCard extends StatelessWidget {
-  const _EmptyPayloadsCard({required this.onCreateTap, required this.onOpenStoreTap});
+  const _EmptyPayloadsCard({
+    required this.onCreateTap,
+    required this.onOpenStoreTap,
+  });
 
   final VoidCallback onCreateTap;
   final VoidCallback onOpenStoreTap;
@@ -760,28 +811,31 @@ class _EmptyPayloadsCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(Icons.inventory_2_outlined, size: 48, color: cs.onSurfaceVariant),
-            const SizedBox(height: 12),
-            Text(
-              'No payloads yet',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 48,
+              color: cs.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 12),
+            Text(
+              uiText(context, 'No payloads yet'),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            SizedBox(height: 16),
             FilledButton.icon(
               onPressed: onCreateTap,
-              icon: const Icon(Icons.add),
-              label: const Text('Create Payload'),
+              icon: Icon(Icons.add),
+              label: Text(AppLocalizations.of(context)!.createPayload),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: onOpenStoreTap,
-              icon: const Icon(Icons.cloud_download),
-              label: const Text('Browse store'),
+              icon: Icon(Icons.cloud_download),
+              label: Text(uiText(context, 'Browse store')),
             ),
           ],
         ),

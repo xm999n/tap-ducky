@@ -1,3 +1,5 @@
+import '../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/host_os.dart';
@@ -23,15 +25,15 @@ class HostOsLabel extends StatelessWidget {
     if (detecting) {
       return Semantics(
         liveRegion: true,
-        child: Text('Detecting host OS…', style: style),
+        child: Text(uiText(context, 'Detecting host OS…'), style: style),
       );
     }
 
     final label = !detectionAvailable && !diagnostic.isKnown
-        ? 'Detection unavailable'
+        ? uiText(context, 'Detection unavailable')
         : diagnostic.label;
     final text = Text(
-      showTitle ? 'Host OS · $label' : label,
+      showTitle ? '${uiText(context, 'Host OS')} · $label' : label,
       style: style,
     );
     if (diagnostic.source != HostOsSource.inferred) return text;
@@ -48,7 +50,10 @@ class HostOsLabel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Tooltip(
-          message: 'Automatically inferred from the connected host',
+          message: uiText(
+            context,
+            'Automatically inferred from the connected host',
+          ),
           child: logo == null
               ? const Icon(Icons.auto_awesome, size: 18)
               : Image.asset(

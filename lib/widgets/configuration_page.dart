@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/ui_localized_text.dart';
+
 import 'ducky_script_text.dart';
 
 Future<T?> showConfigurationPage<T>(
@@ -33,11 +35,18 @@ class ConfigurationPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          uiText(context, title),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
-            child: TextButton(onPressed: onAction, child: Text(actionLabel)),
+            child: TextButton(
+              onPressed: onAction,
+              child: Text(uiText(context, actionLabel)),
+            ),
           ),
         ],
       ),
@@ -117,8 +126,8 @@ class _TextConfigurationPageState extends State<TextConfigurationPage> {
             ? const TextStyle(fontFamily: 'monospace')
             : null,
         decoration: InputDecoration(
-          labelText: widget.fieldLabel,
-          hintText: widget.hint,
+          labelText: uiText(context, widget.fieldLabel),
+          hintText: widget.hint == null ? null : uiText(context, widget.hint!),
           hintMaxLines: 3,
           alignLabelWithHint: true,
           border: const OutlineInputBorder(),

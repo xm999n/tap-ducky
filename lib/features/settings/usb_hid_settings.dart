@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,8 +32,8 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
     if (settings == null) {
       return Center(
         child: async.hasError
-            ? const Text('Could not load USB settings')
-            : const CircularProgressIndicator(),
+            ? Text(uiText(context, 'Could not load USB settings'))
+            : CircularProgressIndicator(),
       );
     }
     final layouts = AdvancedSettings.supportedKeyboardLayouts.toList()
@@ -39,18 +41,18 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
     final selectedLayout = settings.keyboardLayoutOption;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(
               children: [
                 InputDecorator(
                   decoration: InputDecoration(
-                    labelText: 'Keyboard layout',
+                    labelText: uiText(context, 'Keyboard layout'),
                     helperText: selectedLayout == null
-                        ? 'Saved layout unavailable. Using US.'
+                        ? uiText(context, 'Saved layout unavailable. Using US.')
                         : null,
                   ),
                   child: DropdownButtonHideUnderline(
@@ -62,7 +64,7 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
                           DropdownMenuItem(
                             value: layout.id,
                             child: Text(
-                              layout.label,
+                              uiText(context, layout.label),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -71,34 +73,32 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
                         if (value == null) return;
                         _applySetting(
                           () => ref
-                              .read(
-                                advancedSettingsControllerProvider.notifier,
-                              )
+                              .read(advancedSettingsControllerProvider.notifier)
                               .setKeyboardLayout(value),
                         );
                       },
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 FutureBuilder<List<String>>(
                   future: _udcsFuture,
                   builder: (context, snap) {
                     final currentRaw = settings.preferredUdc.trim();
                     final current = currentRaw.isEmpty ? 'auto' : currentRaw;
-                    final udcs = (snap.data ?? const <String>[])
+                    final udcs = (snap.data ?? <String>[])
                         .where((id) => id != 'auto')
                         .toSet();
                     final items = [
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: 'auto',
-                        child: Text('Automatic'),
+                        child: Text(uiText(context, 'Automatic')),
                       ),
                       if (current != 'auto' && !udcs.contains(current))
                         DropdownMenuItem(
                           value: current,
                           child: Text(
-                            'Current ($current)',
+                            uiText(context, 'Current ($current)'),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -113,12 +113,15 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
                       initialValue: current,
                       isExpanded: true,
                       decoration: InputDecoration(
-                        labelText: 'USB controller',
+                        labelText: uiText(context, 'USB controller'),
                         helperText:
                             snap.connectionState == ConnectionState.waiting
-                            ? 'Loading available controllers...'
+                            ? uiText(
+                                context,
+                                'Loading available controllers...',
+                              )
                             : snap.hasError
-                            ? 'USB controllers unavailable'
+                            ? uiText(context, 'USB controllers unavailable')
                             : null,
                       ),
                       items: items,
@@ -126,9 +129,7 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
                         if (value == null) return;
                         _applySetting(
                           () => ref
-                              .read(
-                                advancedSettingsControllerProvider.notifier,
-                              )
+                              .read(advancedSettingsControllerProvider.notifier)
                               .setPreferredUdc(value),
                         );
                       },
@@ -139,17 +140,17 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.usb),
-            title: const Text('USB identity'),
+            leading: Icon(Icons.usb),
+            title: Text(uiText(context, 'USB identity')),
             subtitle: Text(
               _identitySummary(settings),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right),
             onTap: _pickIdentity,
           ),
         ),
@@ -160,12 +161,14 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
   Future<void> _pickIdentity() async {
     final applied = await showConfigurationPage<bool>(
       context,
-      (_) => const UsbIdentityScreen(),
+      (_) => UsbIdentityScreen(),
     );
     if (applied != true || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('USB identity updated')));
+      ..showSnackBar(
+        SnackBar(content: Text(uiText(context, 'USB identity updated'))),
+      );
   }
 
   Future<void> _applySetting(Future<void> Function() update) async {
@@ -176,7 +179,9 @@ class _UsbHidSettingsState extends ConsumerState<UsbHidSettings> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not apply the change.')),
+          SnackBar(
+            content: Text(uiText(context, 'Could not apply the change.')),
+          ),
         );
     }
   }

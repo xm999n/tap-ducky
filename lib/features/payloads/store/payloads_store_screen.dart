@@ -1,3 +1,5 @@
+import '../../../l10n/ui_localized_text.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +19,8 @@ class PayloadsStoreScreen extends ConsumerStatefulWidget {
   const PayloadsStoreScreen({super.key});
 
   @override
-  ConsumerState<PayloadsStoreScreen> createState() => _PayloadsStoreScreenState();
+  ConsumerState<PayloadsStoreScreen> createState() =>
+      _PayloadsStoreScreenState();
 }
 
 class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
@@ -30,7 +33,9 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
 
     // Load last repo from prefs and prefill text field.
     Future.microtask(() async {
-      await ref.read(payloadsStoreControllerProvider.notifier).loadLastFromPrefs();
+      await ref
+          .read(payloadsStoreControllerProvider.notifier)
+          .loadLastFromPrefs();
       final s = ref.read(payloadsStoreControllerProvider);
       _urlCtrl.text = s.repo?.originalUrl ?? '';
 
@@ -57,37 +62,45 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payloads Store'),
+        title: Text(uiText(context, 'Payloads Store')),
         actions: [
           IconButton(
-            tooltip: 'Sources',
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ManageSourcesScreen()),
-            ),
+            tooltip: uiText(context, 'Sources'),
+            icon: Icon(Icons.bookmarks_outlined),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => ManageSourcesScreen())),
           ),
-         IconButton(
-           tooltip: 'Show all (including hidden)',
-           icon: const Icon(Icons.visibility),
-           onPressed: repo == null
-               ? null
-               : () async {
-                   // toggle persisted flag via controller (notifier-level) using prefs
-                   final prefs = await ref.read(prefsStorageProvider.future);
-                   final current = (prefs.getString('tapducky.store.showAll') ?? '') == '1';
-                   await prefs.setString('tapducky.store.showAll', current ? '0' : '1');
-                   // force reload
-                   ctrl.refresh();
-                 },
-         ),
-         IconButton(
-           tooltip: state.showMedia ? 'Hide media' : 'Show media',
-           icon: Icon(state.showMedia ? Icons.filter_list_off : Icons.filter_list),
-           onPressed: repo == null ? null : () => ctrl.toggleShowMedia(),
-         ),
           IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
+            tooltip: uiText(context, 'Show all (including hidden)'),
+            icon: Icon(Icons.visibility),
+            onPressed: repo == null
+                ? null
+                : () async {
+                    // toggle persisted flag via controller (notifier-level) using prefs
+                    final prefs = await ref.read(prefsStorageProvider.future);
+                    final current =
+                        (prefs.getString('tapducky.store.showAll') ?? '') ==
+                        '1';
+                    await prefs.setString(
+                      'tapducky.store.showAll',
+                      current ? '0' : '1',
+                    );
+                    // force reload
+                    ctrl.refresh();
+                  },
+          ),
+          IconButton(
+            tooltip: state.showMedia
+                ? uiText(context, 'Hide media')
+                : uiText(context, 'Show media'),
+            icon: Icon(
+              state.showMedia ? Icons.filter_list_off : Icons.filter_list,
+            ),
+            onPressed: repo == null ? null : () => ctrl.toggleShowMedia(),
+          ),
+          IconButton(
+            tooltip: uiText(context, 'Refresh'),
+            icon: Icon(Icons.refresh),
             onPressed: repo == null ? null : () => ctrl.refresh(),
           ),
         ],
@@ -99,51 +112,57 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
           }
         },
         child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (repo != null)
-                     Card(
-                       elevation: 0,
-                       child: ExpansionTile(
-                         title: const Text('Repository controls'),
-                         subtitle: Text(repo.alias?.isNotEmpty == true ? repo.alias! : repo.originalUrl,
-                             maxLines: 1, overflow: TextOverflow.ellipsis),
-                         children: [
-                           _HeaderCard(
-                             urlCtrl: _urlCtrl,
-                             repo: repo,
-                             sources: state.sources,
-                             onBrowse: () => _handleBrowse(context, ctrl),
-                             onAdd: () => _handleAddSource(context, ctrl),
-                             onOpenSourcePicker: () => _showSourcePicker(context),
-                             onClear: () {
-                               _urlCtrl.clear();
-                               ctrl.setUrl('');
-                             },
-                           ),
-                         ],
-                       ),
-                     )
-                   else
-                     _HeaderCard(
-                       urlCtrl: _urlCtrl,
-                       repo: repo,
-                       sources: state.sources,
-                       onBrowse: () => _handleBrowse(context, ctrl),
-                       onAdd: () => _handleAddSource(context, ctrl),
-                       onOpenSourcePicker: () => _showSourcePicker(context),
-                       onClear: () {
-                         _urlCtrl.clear();
-                         ctrl.setUrl('');
-                       },
-                     ),
-                    const SizedBox(height: 12),
+                      Card(
+                        elevation: 0,
+                        child: ExpansionTile(
+                          title: Text(uiText(context, 'Repository controls')),
+                          subtitle: Text(
+                            repo.alias?.isNotEmpty == true
+                                ? repo.alias!
+                                : repo.originalUrl,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          children: [
+                            _HeaderCard(
+                              urlCtrl: _urlCtrl,
+                              repo: repo,
+                              sources: state.sources,
+                              onBrowse: () => _handleBrowse(context, ctrl),
+                              onAdd: () => _handleAddSource(context, ctrl),
+                              onOpenSourcePicker: () =>
+                                  _showSourcePicker(context),
+                              onClear: () {
+                                _urlCtrl.clear();
+                                ctrl.setUrl('');
+                              },
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      _HeaderCard(
+                        urlCtrl: _urlCtrl,
+                        repo: repo,
+                        sources: state.sources,
+                        onBrowse: () => _handleBrowse(context, ctrl),
+                        onAdd: () => _handleAddSource(context, ctrl),
+                        onOpenSourcePicker: () => _showSourcePicker(context),
+                        onClear: () {
+                          _urlCtrl.clear();
+                          ctrl.setUrl('');
+                        },
+                      ),
+                    SizedBox(height: 12),
                     if (repo != null) ...[
                       _PathAndSearchBar(
                         theme: theme,
@@ -153,7 +172,7 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
                         onSearchChanged: (v) => ctrl.setSearch(v),
                         onNavigateUp: () => ctrl.navigateUp(),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                     ],
                   ],
                 ),
@@ -166,31 +185,43 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
               child: repo == null
                   ? _EmptyRepoState(
                       onPasteExample: () {
-                        _urlCtrl.text = 'https://github.com/aleff-github/my-flipper-shits';
+                        _urlCtrl.text =
+                            'https://github.com/aleff-github/my-flipper-shits';
                       },
                     )
                   : state.listing.when(
-                      loading: () => const Center(child: CircularProgressIndicator()),
+                      loading: () => Center(child: CircularProgressIndicator()),
                       error: (e, _) => _ErrorView(error: e.toString()),
                       data: (items) {
                         final q = state.searchQuery.trim().toLowerCase();
                         final filtered = q.isEmpty
                             ? items
-                            : items.where((it) => it.name.toLowerCase().contains(q)).toList();
+                            : items
+                                  .where(
+                                    (it) => it.name.toLowerCase().contains(q),
+                                  )
+                                  .toList();
 
                         if (filtered.isEmpty) {
-                          return const _EmptyList();
+                          return _EmptyList();
                         }
 
                         // Better scan UX: folders first, then files
-                        final dirs = filtered.where((e) => e.type == RepoItemType.dir).toList();
-                        final files = filtered.where((e) => e.type == RepoItemType.file).toList();
+                        final dirs = filtered
+                            .where((e) => e.type == RepoItemType.dir)
+                            .toList();
+                        final files = filtered
+                            .where((e) => e.type == RepoItemType.file)
+                            .toList();
 
                         return ListView(
-                          padding: const EdgeInsets.only(bottom: 16),
+                          padding: EdgeInsets.only(bottom: 16),
                           children: [
                             if (dirs.isNotEmpty) ...[
-                              _SectionHeader(title: 'Folders', count: dirs.length),
+                              _SectionHeader(
+                                title: uiText(context, 'Folders'),
+                                count: dirs.length,
+                              ),
                               ...dirs.map(
                                 (it) => _RepoItemTile(
                                   item: it,
@@ -198,17 +229,22 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
                                   onTap: () => ctrl.navigateInto(it),
                                 ),
                               ),
-                              const Divider(height: 16),
+                              Divider(height: 16),
                             ],
                             if (files.isNotEmpty) ...[
-                              _SectionHeader(title: 'Files', count: files.length),
+                              _SectionHeader(
+                                title: uiText(context, 'Files'),
+                                count: files.length,
+                              ),
                               ...files.map(
                                 (it) => _RepoItemTile(
                                   item: it,
-                                  subtitle: '${_fileStatus(it.name)} · ${it.path}',
+                                  subtitle:
+                                      '${_fileStatus(context, it.name)} · ${it.path}',
                                   onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) => _FilePreviewScreen(itemPath: it.path),
+                                      builder: (_) =>
+                                          _FilePreviewScreen(itemPath: it.path),
                                     ),
                                   ),
                                 ),
@@ -225,12 +261,15 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
     );
   }
 
-  Future<void> _handleBrowse(BuildContext context, PayloadsStoreController ctrl) async {
+  Future<void> _handleBrowse(
+    BuildContext context,
+    PayloadsStoreController ctrl,
+  ) async {
     final url = _urlCtrl.text.trim();
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Paste a GitHub URL first'),
+        SnackBar(
+          content: Text(uiText(context, 'Paste a GitHub URL first')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -240,12 +279,15 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
     FocusScope.of(context).unfocus();
   }
 
-  Future<void> _handleAddSource(BuildContext context, PayloadsStoreController ctrl) async {
+  Future<void> _handleAddSource(
+    BuildContext context,
+    PayloadsStoreController ctrl,
+  ) async {
     final url = _urlCtrl.text.trim();
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Paste a GitHub URL first'),
+        SnackBar(
+          content: Text(uiText(context, 'Paste a GitHub URL first')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -255,8 +297,10 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
     final parsed = parseGitHubUrl(url);
     if (parsed == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Invalid GitHub URL. Expected repo or folder URL.'),
+        SnackBar(
+          content: Text(
+            uiText(context, 'Invalid GitHub URL. Expected repo or folder URL.'),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -267,8 +311,8 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Source added'),
+        SnackBar(
+          content: Text(uiText(context, 'Source added')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -282,8 +326,8 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
     final sources = state.sources;
     if (sources.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No sources saved yet'),
+        SnackBar(
+          content: Text(uiText(context, 'No sources saved yet')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -297,7 +341,7 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -305,35 +349,37 @@ class _PayloadsStoreScreenState extends ConsumerState<PayloadsStoreScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Choose source',
+                        uiText(context, 'Choose source'),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Manage',
+                      tooltip: uiText(context, 'Manage'),
                       onPressed: () {
                         Navigator.of(context).pop();
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ManageSourcesScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => ManageSourcesScreen(),
+                          ),
                         );
                       },
-                      icon: const Icon(Icons.settings_outlined),
+                      icon: Icon(Icons.settings_outlined),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: sources.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, __) => Divider(height: 1),
                     itemBuilder: (context, i) {
                       final r = sources[i];
                       final label = r.alias?.trim().isNotEmpty == true
                           ? r.alias!.trim()
                           : '${r.owner}/${r.repo}';
                       return ListTile(
-                        leading: const Icon(Icons.source_outlined),
+                        leading: Icon(Icons.source_outlined),
                         title: Text(label, overflow: TextOverflow.ellipsis),
                         subtitle: Text(
                           r.originalUrl,
@@ -383,31 +429,41 @@ class _HeaderCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final repoLabel = repo == null
-        ? 'No repo selected'
+        ? uiText(context, 'No repo selected')
         : (repo!.alias?.trim().isNotEmpty == true
-            ? repo!.alias!.trim()
-            : '${repo!.owner}/${repo!.repo}');
+              ? repo!.alias!.trim()
+              : '${repo!.owner}/${repo!.repo}');
 
-    final repoSub = repo == null ? 'Paste a URL, browse, then import payloads.' : repo!.originalUrl;
+    final repoSub = repo == null
+        ? uiText(context, 'Paste a URL, browse, then import payloads.')
+        : repo!.originalUrl;
 
     return Card(
       elevation: 0,
       color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.55),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        padding: EdgeInsets.fromLTRB(14, 14, 14, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.storefront_outlined, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(width: 10),
+                Icon(
+                  Icons.storefront_outlined,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(repoLabel, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 2),
+                      Text(
+                        repoLabel,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 2),
                       Text(
                         repoSub,
                         maxLines: 1,
@@ -419,47 +475,50 @@ class _HeaderCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 IconButton(
-                  tooltip: 'Pick from saved sources',
+                  tooltip: uiText(context, 'Pick from saved sources'),
                   onPressed: sources.isEmpty ? null : onOpenSourcePicker,
-                  icon: const Icon(Icons.keyboard_arrow_down),
+                  icon: Icon(Icons.keyboard_arrow_down),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             TextField(
               controller: urlCtrl,
               textInputAction: TextInputAction.go,
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                labelText: 'GitHub URL',
-                hintText: 'https://github.com/OWNER/REPO[/tree/BRANCH/path]',
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.link),
+                labelText: uiText(context, 'GitHub URL'),
+                hintText: uiText(
+                  context,
+                  'https://github.com/OWNER/REPO[/tree/BRANCH/path]',
+                ),
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.link),
                 suffixIcon: IconButton(
-                  tooltip: 'Clear',
+                  tooltip: uiText(context, 'Clear'),
                   onPressed: onClear,
-                  icon: const Icon(Icons.clear),
+                  icon: Icon(Icons.clear),
                 ),
               ),
               onSubmitted: (_) => onBrowse(),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             OverflowBar(
               spacing: 10,
               overflowSpacing: 8,
               children: [
                 FilledButton.icon(
                   onPressed: onBrowse,
-                  icon: const Icon(Icons.search),
-                  label: const Text('Browse'),
+                  icon: Icon(Icons.search),
+                  label: Text(uiText(context, 'Browse')),
                 ),
                 OutlinedButton.icon(
                   onPressed: onAdd,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Save source'),
+                  icon: Icon(Icons.bookmark_add_outlined),
+                  label: Text(uiText(context, 'Save source')),
                 ),
               ],
             ),
@@ -498,19 +557,21 @@ class _PathAndSearchBar extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.folder_open, size: 18, color: cs.onSurfaceVariant),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
                   currentPath,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               ),
               IconButton(
-                tooltip: 'Up one folder',
+                tooltip: uiText(context, 'Up one folder'),
                 onPressed: canNavigateUp ? onNavigateUp : null,
-                icon: const Icon(Icons.arrow_upward),
+                icon: Icon(Icons.arrow_upward),
               ),
             ],
           )
@@ -518,27 +579,29 @@ class _PathAndSearchBar extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.home_outlined, size: 18, color: cs.onSurfaceVariant),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Repository root',
-                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  uiText(context, 'Repository root'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               ),
               IconButton(
-                tooltip: 'Up one folder',
+                tooltip: uiText(context, 'Up one folder'),
                 onPressed: null,
-                icon: const Icon(Icons.arrow_upward),
+                icon: Icon(Icons.arrow_upward),
               ),
             ],
           ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         TextField(
           controller: searchCtrl,
           onChanged: onSearchChanged,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             prefixIcon: Icon(Icons.search),
-            hintText: 'Search files and folders',
+            hintText: uiText(context, 'Search files and folders'),
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -572,7 +635,7 @@ class _RepoItemTile extends StatelessWidget {
         child: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       ),
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Icon(Icons.chevron_right),
       onTap: onTap,
     );
   }
@@ -590,20 +653,22 @@ class _SectionHeader extends StatelessWidget {
     final cs = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
       child: Row(
         children: [
           Text(title, style: theme.textTheme.labelLarge),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               '$count',
-              style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -612,16 +677,16 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-String _fileStatus(String fileName) {
+String _fileStatus(BuildContext context, String fileName) {
   final lower = fileName.toLowerCase();
   final dot = lower.lastIndexOf('.');
   final ext = dot >= 0 ? lower.substring(dot) : '';
-  if (ext == '.ino') return 'Importable · Converted';
-  if (const ['.json', '.txt', '.duck'].contains(ext) ||
-      (ext.isEmpty && const ['duck', 'payload', 'script'].any(lower.contains))) {
-    return 'Importable';
+  if (ext == '.ino') return uiText(context, 'Importable · Converted');
+  if (['.json', '.txt', '.duck'].contains(ext) ||
+      (ext.isEmpty && ['duck', 'payload', 'script'].any(lower.contains))) {
+    return uiText(context, 'Importable');
   }
-  return 'Not supported';
+  return uiText(context, 'Not supported');
 }
 
 class _EmptyRepoState extends StatelessWidget {
@@ -634,24 +699,36 @@ class _EmptyRepoState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.explore_outlined, size: 56, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 12),
-            Text('Browse a GitHub repository', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 6),
-            Text(
-              'Paste a repo or folder URL, browse files, and import supported payload formats.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.explore_outlined,
+              size: 56,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
+            Text(
+              uiText(context, 'Browse a GitHub repository'),
+              style: theme.textTheme.titleMedium,
+            ),
+            SizedBox(height: 6),
+            Text(
+              uiText(
+                context,
+                'Paste a repo or folder URL, browse files, and import supported payload formats.',
+              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: onPasteExample,
-              icon: const Icon(Icons.content_paste_outlined),
-              label: const Text('Paste example URL'),
+              icon: Icon(Icons.content_paste_outlined),
+              label: Text(uiText(context, 'Paste example URL')),
             ),
           ],
         ),
@@ -665,10 +742,10 @@ class _EmptyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(24),
-        child: Text('No matching files or folders'),
+        child: Text(uiText(context, 'No matching files or folders')),
       ),
     );
   }
@@ -682,15 +759,18 @@ class _ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: 12),
-            Text('Failed to load', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(error, textAlign: TextAlign.center),
+            Icon(Icons.error_outline, size: 48),
+            SizedBox(height: 12),
+            Text(
+              uiText(context, 'Failed to load'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: 8),
+            Text(uiText(context, error), textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -714,19 +794,24 @@ class _IssuesList extends StatelessWidget {
       children: [
         for (final i in toShow)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: EdgeInsets.only(bottom: 6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  i.severity == 'error' ? Icons.error_outline : Icons.warning_amber_rounded,
+                  i.severity == 'error'
+                      ? Icons.error_outline
+                      : Icons.warning_amber_rounded,
                   size: 16,
                   color: i.severity == 'error' ? cs.error : cs.tertiary,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Line ${i.line}: ${i.message}',
+                    uiText(
+                      context,
+                      'Line ${i.line}: ${uiText(context, i.message)}',
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -737,10 +822,12 @@ class _IssuesList extends StatelessWidget {
           ),
         if (issues.length > maxShow)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: EdgeInsets.only(top: 6),
             child: Text(
-              '+${issues.length - maxShow} more…',
-              style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              uiText(context, '+${issues.length - maxShow} more…'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
           ),
       ],
@@ -761,10 +848,14 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
   (RepoRef, String)? _previewKey;
   Future<FilePreview>? _preview;
 
-  Widget _codeView(BuildContext context, String text, {bool duckyScript = true}) {
+  Widget _codeView(
+    BuildContext context,
+    String text, {
+    bool duckyScript = true,
+  }) {
     final code = duckyScript
         ? DuckyScriptText(text, selectable: true)
-        : SelectableText(text, style: const TextStyle(fontFamily: 'monospace'));
+        : SelectableText(text, style: TextStyle(fontFamily: 'monospace'));
     final body = SingleChildScrollView(child: code);
     if (_wrap) return body;
 
@@ -783,15 +874,17 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
     final repo = store.repo;
 
     if (repo == null) {
-      return const Scaffold(
-        body: Center(child: Text('No repository selected')),
+      return Scaffold(
+        body: Center(child: Text(uiText(context, 'No repository selected'))),
       );
     }
 
     final key = (repo, widget.itemPath);
     if (_previewKey != key) {
       _previewKey = key;
-      _preview = ref.read(githubStoreServiceProvider).fetchFilePreview(repo, widget.itemPath);
+      _preview = ref
+          .read(githubStoreServiceProvider)
+          .fetchFilePreview(repo, widget.itemPath);
     }
 
     return FutureBuilder<FilePreview>(
@@ -802,7 +895,7 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
         if (snap.connectionState != ConnectionState.done) {
           return Scaffold(
             appBar: AppBar(title: Text(widget.itemPath.split('/').last)),
-            body: const Center(child: CircularProgressIndicator()),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -816,56 +909,97 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
         if (!snap.hasData) {
           return Scaffold(
             appBar: AppBar(title: Text(widget.itemPath.split('/').last)),
-            body: const _ErrorView(error: 'No preview data'),
+            body: _ErrorView(error: uiText(context, 'No preview data')),
           );
         }
 
         final preview = snap.data!;
-        final isPayloadJson = preview.detectedFormat == DetectedFormat.payloadJson;
+        final isPayloadJson =
+            preview.detectedFormat == DetectedFormat.payloadJson;
         final script = isPayloadJson
-            ? (jsonDecode(preview.text) as Map<String, dynamic>)['script'] as String
+            ? (jsonDecode(preview.text) as Map<String, dynamic>)['script']
+                  as String
             : preview.text;
         final original = isPayloadJson ? preview.text : preview.originalText;
         final tabCount = original == null ? 1 : 2;
         final path = preview.path.toLowerCase();
-        final isDucky = preview.detectedFormat != DetectedFormat.unknown ||
-            path.endsWith('.duck') || path.endsWith('.ducky') || path.endsWith('.txt');
+        final isDucky =
+            preview.detectedFormat != DetectedFormat.unknown ||
+            path.endsWith('.duck') ||
+            path.endsWith('.ducky') ||
+            path.endsWith('.txt');
 
         return DefaultTabController(
           length: tabCount,
           child: Scaffold(
             appBar: AppBar(
-              title: Text(widget.itemPath.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(
+                widget.itemPath.split('/').last,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               actions: [
                 IconButton(
-                  tooltip: _wrap ? 'Disable wrap' : 'Enable wrap',
+                  tooltip: _wrap
+                      ? uiText(context, 'Disable wrap')
+                      : uiText(context, 'Enable wrap'),
                   onPressed: () => setState(() => _wrap = !_wrap),
                   icon: Icon(_wrap ? Icons.wrap_text : Icons.swap_horiz),
                 ),
                 if (original != null)
                   PopupMenuButton<bool>(
-                    tooltip: 'Copy script',
+                    tooltip: uiText(context, 'Copy script'),
                     onSelected: (copyOriginal) async {
-                      await Clipboard.setData(ClipboardData(
-                        text: copyOriginal ? original : script,
-                      ));
+                      await Clipboard.setData(
+                        ClipboardData(text: copyOriginal ? original : script),
+                      );
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(copyOriginal ? 'Original copied' : 'Script copied')),
+                          SnackBar(
+                            content: Text(
+                              uiText(
+                                context,
+                                copyOriginal
+                                    ? 'Original copied'
+                                    : 'Script copied',
+                              ),
+                            ),
+                          ),
                         );
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: false, child: Text('Copy script')),
-                      PopupMenuItem(value: true, child: Text(isPayloadJson ? 'Copy JSON' : 'Copy original')),
+                      PopupMenuItem(
+                        value: false,
+                        child: Text(uiText(context, 'Copy script')),
+                      ),
+                      PopupMenuItem(
+                        value: true,
+                        child: Text(
+                          uiText(
+                            context,
+                            isPayloadJson ? 'Copy JSON' : 'Copy original',
+                          ),
+                        ),
+                      ),
                     ],
                   ),
               ],
               bottom: original != null
                   ? TabBar(
                       tabs: [
-                        Tab(text: isPayloadJson ? 'Script' : 'Converted'),
-                        Tab(text: isPayloadJson ? 'JSON' : 'Original'),
+                        Tab(
+                          text: uiText(
+                            context,
+                            isPayloadJson ? 'Script' : 'Converted',
+                          ),
+                        ),
+                        Tab(
+                          text: uiText(
+                            context,
+                            isPayloadJson ? 'JSON' : 'Original',
+                          ),
+                        ),
                       ],
                     )
                   : null,
@@ -874,11 +1008,15 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
               children: [
                 if (preview.supportReason != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                    padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
                     child: Row(
                       children: [
-                        Icon(Icons.auto_awesome, size: 16, color: theme.colorScheme.tertiary),
-                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: theme.colorScheme.tertiary,
+                        ),
+                        SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             preview.supportReason!,
@@ -895,7 +1033,7 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
 
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12),
                     color: theme.colorScheme.surfaceVariant.withOpacity(0.4),
                     child: original != null
                         ? TabBarView(
@@ -909,7 +1047,7 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
                 ),
 
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -918,15 +1056,25 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
                           onPressed: () => showDialog<void>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('Validation summary'),
+                              title: Text(
+                                uiText(context, 'Validation summary'),
+                              ),
                               scrollable: true,
                               content: _IssuesList(issues: preview.issues),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(uiText(context, 'Close')),
+                                ),
                               ],
                             ),
                           ),
-                          child: Text('Validation issues (${preview.issues.length})'),
+                          child: Text(
+                            uiText(
+                              context,
+                              'Validation issues (${preview.issues.length})',
+                            ),
+                          ),
                         ),
                       ],
                       Row(
@@ -934,16 +1082,23 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
                           Expanded(
                             child: preview.isSupported
                                 ? FilledButton.icon(
-                                    icon: const Icon(Icons.download),
-                                    label: const Text('Import'),
+                                    icon: Icon(Icons.download),
+                                    label: Text(uiText(context, 'Import')),
                                     onPressed: () async {
-                                      await _importPreview(context, ref, preview, repo);
+                                      await _importPreview(
+                                        context,
+                                        ref,
+                                        preview,
+                                        repo,
+                                      );
                                     },
                                   )
                                 : OutlinedButton.icon(
                                     onPressed: null,
-                                    icon: const Icon(Icons.block),
-                                    label: const Text('Not supported'),
+                                    icon: Icon(Icons.block),
+                                    label: Text(
+                                      uiText(context, 'Not supported'),
+                                    ),
                                   ),
                           ),
                         ],
@@ -969,7 +1124,9 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
       if (preview.detectedFormat == DetectedFormat.payloadJson) {
         final obj = jsonDecode(preview.text) as Map<String, dynamic>;
         final payload = Payload.fromJson(obj);
-        await ref.read(payloadsControllerProvider.notifier).importMany([payload]);
+        await ref.read(payloadsControllerProvider.notifier).importMany([
+          payload,
+        ]);
       } else if (preview.detectedFormat == DetectedFormat.ducky) {
         final name = preview.name.replaceAll(RegExp(r'\.[^.]+$'), '');
         final org = repo.owner;
@@ -980,7 +1137,8 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
         final draft = Payload(
           id: '',
           name: name.isEmpty ? 'Imported Ducky Script' : name,
-          description: 'Imported from ${repo.owner}/${repo.repo} • source: ${preview.name}',
+          description:
+              'Imported from ${repo.owner}/${repo.repo} • source: ${preview.name}',
           script: preview.text,
           tags: [
             'imported',
@@ -988,19 +1146,19 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
             trimmed,
             if (preview.wasConverted) 'ino',
           ],
-          parameters: const [],
+          parameters: [],
           isBuiltin: false,
         );
 
         await ref.read(payloadsControllerProvider.notifier).create(draft);
       } else {
-        throw Exception('Unsupported format');
+        throw Exception(uiText(context, 'Unsupported format'));
       }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Imported successfully'),
+          SnackBar(
+            content: Text(uiText(context, 'Imported successfully')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1010,7 +1168,7 @@ class _FilePreviewScreenState extends ConsumerState<_FilePreviewScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Import failed: $e'),
+          content: Text(uiText(context, 'Import failed: $e')),
           behavior: SnackBarBehavior.floating,
         ),
       );

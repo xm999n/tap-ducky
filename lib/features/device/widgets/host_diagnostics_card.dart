@@ -1,3 +1,5 @@
+import '../../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,42 +22,51 @@ class HostDiagnosticsCard extends ConsumerWidget {
     final hid = ref.watch(hidStatusControllerProvider);
     final hostOs = ref.watch(hostOsControllerProvider);
     final cs = Theme.of(context).colorScheme;
-    final selected = ref.watch(appSettingsControllerProvider).value?.manualHostOs ??
+    final selected =
+        ref.watch(appSettingsControllerProvider).value?.manualHostOs ??
         HostOs.unknown;
     final explanation = hostOs.isKnown
         ? hostOs.explanation
         : !hid.sessionArmed
-            ? 'Arm a session to identify a USB host.'
-            : !hid.hostOsDetectionAvailable
-                ? 'Automatic identification is unavailable on this USB controller.'
-                : hid.pcConnected
-                    ? 'No recognizable USB signature for this connection.'
-                    : 'Waiting for a USB host.';
+        ? uiText(context, 'Arm a session to identify a USB host.')
+        : !hid.hostOsDetectionAvailable
+        ? uiText(
+            context,
+            'Automatic identification is unavailable on this USB controller.',
+          )
+        : hid.pcConnected
+        ? uiText(context, 'No recognizable USB signature for this connection.')
+        : uiText(context, 'Waiting for a USB host.');
 
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
-            leading: Icon(hid.pcConnected ? Icons.usb : Icons.usb_off, color: cs.primary),
-            title: const Text('USB connection'),
+            leading: Icon(
+              hid.pcConnected ? Icons.usb : Icons.usb_off,
+              color: cs.primary,
+            ),
+            title: Text(uiText(context, 'USB connection')),
             subtitle: Text(
               hid.pcConnected
-                  ? (hid.deviceConnected ? 'Connected · HID ready' : 'Connected')
-                  : 'Disconnected',
+                  ? (hid.deviceConnected
+                        ? uiText(context, 'Connected · HID ready')
+                        : uiText(context, 'Connected'))
+                  : uiText(context, 'Disconnected'),
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1),
           ListTile(
             leading: Icon(Icons.computer_outlined, color: cs.primary),
-            title: const Text(
-              'Host OS',
+            title: Text(
+              uiText(context, 'Host OS'),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 HostOsLabel(
                   diagnostic: hostOs,
                   detecting: hid.isDetectingHostOs,
@@ -64,22 +75,23 @@ class HostDiagnosticsCard extends ConsumerWidget {
                     color: hostOs.isKnown ? cs.primary : cs.onSurfaceVariant,
                   ),
                 ),
-                if (!hid.isDetectingHostOs && hostOs.source != HostOsSource.inferred) ...[
-                  const SizedBox(height: 4),
+                if (!hid.isDetectingHostOs &&
+                    hostOs.source != HostOsSource.inferred) ...[
+                  SizedBox(height: 4),
                   Text(explanation),
                 ],
               ],
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Manual selection',
+                  decoration: InputDecoration(
+                    labelText: uiText(context, 'Manual selection'),
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -93,14 +105,16 @@ class HostDiagnosticsCard extends ConsumerWidget {
                               value: os,
                               child: Text(
                                 os == HostOs.unknown
-                                    ? 'No manual label'
-                                    : os.displayName,
+                                    ? uiText(context, 'No manual label')
+                                    : uiText(context, os.displayName),
                               ),
                             ),
                           )
                           .toList(),
                       onChanged: (value) {
-                        ref.read(hostOsControllerProvider.notifier).setManual(
+                        ref
+                            .read(hostOsControllerProvider.notifier)
+                            .setManual(
                               value == null || value == HostOs.unknown
                                   ? null
                                   : value,

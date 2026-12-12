@@ -1,3 +1,5 @@
+import '../../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +44,7 @@ class _LocalDraftSettingsState extends ConsumerState<LocalDraftSettings> {
   Widget build(BuildContext context) {
     final status = ref.watch(localModelStatusProvider).value;
     if (status == null || status.state == 'unsupported') {
-      return const SizedBox.shrink();
+      return SizedBox.shrink();
     }
     final ready = status.state == 'ready';
     final bytes = status.sizeBytes;
@@ -52,57 +54,70 @@ class _LocalDraftSettingsState extends ConsumerState<LocalDraftSettings> {
         ? '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GiB'
         : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: SectionCard(
-        title: 'Offline drafting',
-        subtitle: ready ? 'Local model selected' : 'Optional model setup',
-        leading: const Icon(Icons.auto_awesome_outlined),
+        title: uiText(context, 'Offline drafting'),
+        subtitle: uiText(
+          context,
+          ready ? 'Local model selected' : 'Optional model setup',
+        ),
+        leading: Icon(Icons.auto_awesome_outlined),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (ready) ...[
                 Text(
-                  status.name ?? 'Imported model',
+                  uiText(context, status.name ?? 'Imported model'),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   [
-                    'LiteRT-LM',
+                    uiText(context, 'LiteRT-LM'),
                     if (size != null) size,
-                    'Stored on this device',
+                    uiText(context, 'Stored on this device'),
                   ].join(' · '),
                 ),
                 if (status.name == null)
-                  const Text(
-                    'The original filename was not recorded for this import.',
+                  Text(
+                    uiText(
+                      context,
+                      'The original filename was not recorded for this import.',
+                    ),
                   ),
               ] else
-                const Text(
-                  'Choose a .litertlm model for offline DuckyScript drafting. GGUF files are not supported by LiteRT-LM. TapDucky keeps a local copy on this device.',
+                Text(
+                  uiText(
+                    context,
+                    'Choose a .litertlm model for offline DuckyScript drafting. GGUF files are not supported by LiteRT-LM. TapDucky keeps a local copy on this device.',
+                  ),
                 ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
                   OutlinedButton(
                     onPressed: _busy ? null : () => _changeModel(false),
-                    child: Text(ready ? 'Replace model' : 'Choose model'),
+                    child: Text(
+                      uiText(context, ready ? 'Replace model' : 'Choose model'),
+                    ),
                   ),
                   if (ready)
                     TextButton(
                       onPressed: _busy ? null : () => _changeModel(true),
-                      child: const Text('Remove local copy'),
+                      child: Text(uiText(context, 'Remove local copy')),
                     ),
                 ],
               ),
               if (_busy)
-                const LinearProgressIndicator(semanticsLabel: 'Updating model'),
+                LinearProgressIndicator(
+                  semanticsLabel: uiText(context, 'Updating model'),
+                ),
               if (_error != null)
                 Text(
-                  _error!,
+                  uiText(context, _error!),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
             ],

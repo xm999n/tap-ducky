@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart' show MissingPluginException;
@@ -72,7 +74,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
   Future<ValidationIssue?>? _nativeValidation;
   int _estimateRevision = 0;
   String _observedScript = '';
-  List<int> _scriptLines = const [0];
+  List<int> _scriptLines = [0];
 
   String get _draftKey =>
       'tapducky.editor.draft.${widget.payloadId ?? 'new'}.v1';
@@ -167,7 +169,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                 (json) =>
                     PayloadParameter.fromJson(json.cast<String, dynamic>()),
               )
-            : const [],
+            : [],
       );
     _nameError = null;
     _scriptError = null;
@@ -197,9 +199,9 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     _validateAndRequestEstimate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Unsaved draft restored')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiText(context, 'Unsaved draft restored'))),
+      );
     });
   }
 
@@ -207,7 +209,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     _dismissDraftUndo();
     if (!_hasChanges) setState(() => _hasChanges = true);
     _draftDebounce?.cancel();
-    _draftDebounce = Timer(const Duration(milliseconds: 300), _flushDraft);
+    _draftDebounce = Timer(Duration(milliseconds: 300), _flushDraft);
   }
 
   void _dismissDraftUndo() {
@@ -258,7 +260,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     });
     _recordDraftChange();
     _validationDebounce?.cancel();
-    _validationDebounce = Timer(const Duration(milliseconds: 500), () {
+    _validationDebounce = Timer(Duration(milliseconds: 500), () {
       if (mounted) _validateAndRequestEstimate();
     });
   }
@@ -354,9 +356,9 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     final snackBar = messenger.showSnackBar(
       SnackBar(
-        content: const Text('Draft applied'),
+        content: Text(uiText(context, 'Draft applied')),
         action: SnackBarAction(
-          label: 'Undo',
+          label: uiText(context, 'Undo'),
           onPressed: () {
             if (!mounted || _pendingDraftUndo != undo || _saving) return;
             _pendingDraftUndo = null;
@@ -371,9 +373,11 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
         ),
       ),
     );
-    unawaited(snackBar.closed.then((_) {
-      if (_pendingDraftUndo == undo) _pendingDraftUndo = null;
-    }));
+    unawaited(
+      snackBar.closed.then((_) {
+        if (_pendingDraftUndo == undo) _pendingDraftUndo = null;
+      }),
+    );
   }
 
   void _loadPayload(List<Payload>? items) {
@@ -416,7 +420,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
         .read(advancedSettingsControllerProvider)
         .value
         ?.keyboardLayoutBackendId;
-    _estimateDebounce = Timer(const Duration(milliseconds: 600), () async {
+    _estimateDebounce = Timer(Duration(milliseconds: 600), () async {
       if (!mounted || revision != _estimateRevision || _engineIssue != null) {
         return;
       }
@@ -451,14 +455,14 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     if (!isNew && !_editReady) {
       final payloads = ref.watch(payloadsControllerProvider);
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit Payload')),
+        appBar: AppBar(title: Text(uiText(context, 'Edit Payload'))),
         body: Center(
           child: payloads.isLoading
-              ? const CircularProgressIndicator()
+              ? CircularProgressIndicator()
               : Text(
                   payloads.hasError
-                      ? 'Could not load payload'
-                      : 'Payload unavailable',
+                      ? uiText(context, 'Could not load payload')
+                      : uiText(context, 'Payload unavailable'),
                 ),
         ),
       );
@@ -469,9 +473,9 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
         if (didPop || _saving) return;
         final ok = await showConfirmDialog(
           context,
-          title: 'Discard changes?',
-          message: 'You have unsaved changes. Discard them?',
-          confirmLabel: 'Discard',
+          title: uiText(context, 'Discard changes?'),
+          message: uiText(context, 'You have unsaved changes. Discard them?'),
+          confirmLabel: uiText(context, 'Discard'),
           dangerous: true,
         );
         if (ok && context.mounted) {
@@ -481,14 +485,14 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(isNew ? 'New Payload' : 'Edit Payload'),
+          title: Text(uiText(context, isNew ? 'New Payload' : 'Edit Payload')),
           leading: CloseButton(
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           actions: [
             if (!isNew)
               PopupMenuButton<String>(
-                tooltip: 'Payload actions',
+                tooltip: uiText(context, 'Payload actions'),
                 enabled: !_saving,
                 onSelected: (action) async {
                   switch (action) {
@@ -501,28 +505,37 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'duplicate',
-                    child: Text('Duplicate'),
+                    child: Text(uiText(context, 'Duplicate')),
                   ),
-                  const PopupMenuItem(value: 'export', child: Text('Export')),
+                  PopupMenuItem(
+                    value: 'export',
+                    child: Text(uiText(context, 'Export')),
+                  ),
                   if (!_isBuiltin)
-                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(uiText(context, 'Delete')),
+                    ),
                 ],
               ),
             if (!_isBuiltin)
               TextButton(
                 onPressed: _saving ? null : _save,
-                child: const Text('Save'),
+                child: Text(uiText(context, 'Save')),
               ),
           ],
           bottom: TabBar(
             controller: _tabs,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+            labelPadding: EdgeInsets.symmetric(horizontal: 6),
             tabs: [
-              for (final label in const ['Script', 'Details', 'Parameters'])
+              for (final label in ['Script', 'Details', 'Parameters'])
                 Tab(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(uiText(context, label)),
+                  ),
                 ),
             ],
           ),
@@ -579,17 +592,17 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                 children: [
                   Expanded(
                     child: _isBuiltin
-                        ? const Text('Built-in script · Read only')
+                        ? Text(uiText(context, 'Built-in script · Read only'))
                         : model == null || model.state == 'unsupported'
-                        ? const SizedBox.shrink()
+                        ? SizedBox.shrink()
                         : Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton.icon(
-                              icon: const Icon(Icons.auto_awesome_outlined),
+                              icon: Icon(Icons.auto_awesome_outlined),
                               label: Text(
                                 model.state == 'ready'
-                                    ? 'Draft with AI'
-                                    : 'Set up AI',
+                                    ? uiText(context, 'Draft with AI')
+                                    : uiText(context, 'Set up AI'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -600,19 +613,19 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                           ),
                   ),
                   IconButton(
-                    tooltip: 'Syntax',
+                    tooltip: uiText(context, 'Syntax'),
                     onPressed: () => _showSyntaxHelp(context),
-                    icon: const Icon(Icons.help_outline),
+                    icon: Icon(Icons.help_outline),
                   ),
                   if (_showValidation)
                     IconButton(
                       tooltip: issueCount == 0
-                          ? 'Script validation and estimate'
-                          : 'Show validation issues',
+                          ? uiText(context, 'Script validation and estimate')
+                          : uiText(context, 'Show validation issues'),
                       onPressed: () => _showValidationDialog(context),
                       icon: Badge(
                         isLabelVisible: issueCount > 0,
-                        label: Text('$issueCount'),
+                        label: Text(uiText(context, '$issueCount')),
                         child: Icon(
                           issueCount == 0
                               ? Icons.fact_check_outlined
@@ -627,7 +640,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                     ),
                 ],
               ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Expanded(
               child: CustomPaint(
                 key: _scriptField,
@@ -643,7 +656,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                   scrollController: _scriptScroll,
                 ),
                 child: TextFormField(
-                  key: const ValueKey('payload-script-editor'),
+                  key: ValueKey('payload-script-editor'),
                   controller: _scriptCtrl,
                   focusNode: _scriptFocus,
                   scrollController: _scriptScroll,
@@ -658,18 +671,20 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
                   smartDashesType: SmartDashesType.disabled,
                   smartQuotesType: SmartQuotesType.disabled,
                   readOnly: _isBuiltin,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 14,
                     height: 1.45,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'DuckyScript',
+                    labelText: uiText(context, 'DuckyScript'),
                     alignLabelWithHint: true,
-                    hintText:
-                        'REM Write your script here\nSTRING Hello world\nENTER',
+                    hintText: uiText(
+                      context,
+                      'REM Write your script here\nSTRING Hello world\nENTER',
+                    ),
                     errorText: _scriptError,
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(),
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerLow,
                     contentPadding: EdgeInsets.fromLTRB(
@@ -692,10 +707,10 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     context,
     (_) => Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('Set up AI drafting'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'Set up AI drafting')),
       ),
-      body: const SafeArea(
+      body: SafeArea(
         top: false,
         child: SingleChildScrollView(child: LocalDraftSettings()),
       ),
@@ -704,8 +719,8 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
 
   Widget _detailsSection() {
     return ListView(
-      key: const PageStorageKey('payload-details'),
-      padding: const EdgeInsets.all(16),
+      key: PageStorageKey('payload-details'),
+      padding: EdgeInsets.all(16),
       children: [
         TextFormField(
           controller: _nameCtrl,
@@ -717,31 +732,31 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
             _recordDraftChange();
           },
           decoration: InputDecoration(
-            labelText: 'Name',
+            labelText: uiText(context, 'Name'),
             errorText: _nameError,
-            border: const OutlineInputBorder(),
+            border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         TextFormField(
           controller: _descCtrl,
           readOnly: _isBuiltin,
           onChanged: (_) => _recordDraftChange(),
           minLines: 2,
           maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'Description',
+          decoration: InputDecoration(
+            labelText: uiText(context, 'Description'),
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         TextFormField(
           controller: _tagsCtrl,
           readOnly: _isBuiltin,
           onChanged: (_) => _recordDraftChange(),
-          decoration: const InputDecoration(
-            labelText: 'Tags',
-            hintText: 'Separate tags with commas',
+          decoration: InputDecoration(
+            labelText: uiText(context, 'Tags'),
+            hintText: uiText(context, 'Separate tags with commas'),
             border: OutlineInputBorder(),
           ),
         ),
@@ -751,30 +766,32 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
 
   Widget _parametersSection() {
     return ListView(
-      key: const PageStorageKey('payload-parameters'),
-      padding: const EdgeInsets.all(16),
+      key: PageStorageKey('payload-parameters'),
+      padding: EdgeInsets.all(16),
       children: [
         if (!_isBuiltin)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.tonalIcon(
               onPressed: _changeParameter,
-              icon: const Icon(Icons.add),
-              label: const Text('Add'),
+              icon: Icon(Icons.add),
+              label: Text(uiText(context, 'Add')),
             ),
           ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
-          child: Text('Use {{KEY}} in the script to insert a parameter.'),
+          child: Text(
+            uiText(context, 'Use {{KEY}} in the script to insert a parameter.'),
+          ),
         ),
-        if (_params.isEmpty) const Text('No parameters'),
+        if (_params.isEmpty) Text(uiText(context, 'No parameters')),
         for (var i = 0; i < _params.length; i++) ...[
           _ParameterTile(
             param: _params[i],
             onEdit: _isBuiltin ? null : () => _changeParameter(i),
             onDelete: _isBuiltin ? null : () => _deleteParameter(i),
           ),
-          if (i != _params.length - 1) const Divider(height: 1),
+          if (i != _params.length - 1) Divider(height: 1),
         ],
       ],
     );
@@ -822,9 +839,8 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
         baseOffset: start,
         extentOffset: end,
       );
-      findScriptEditable(
-        _scriptField.currentContext,
-      )?.bringIntoView(TextPosition(offset: start));
+      findScriptEditable(_scriptField.currentContext)
+          ?.bringIntoView(TextPosition(offset: start));
     });
   }
 
@@ -868,8 +884,10 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     setState(() {
       _validationResult = result;
       _showValidation = script.trim().isNotEmpty;
-      _scriptError = !_showValidation ? 'Enter a script' : null;
-      _nameError = name.isEmpty ? 'Enter a name' : null;
+      _scriptError = !_showValidation
+          ? uiText(context, 'Enter a script')
+          : null;
+      _nameError = name.isEmpty ? uiText(context, 'Enter a name') : null;
     });
     if (_scriptError != null) {
       _focusSection(0, _scriptFocus);
@@ -927,11 +945,14 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.payloadId == null ? 'Payload created' : 'Payload updated',
+            uiText(
+              context,
+              widget.payloadId == null ? 'Payload created' : 'Payload updated',
+            ),
           ),
         ),
       );
-      context.go(const PayloadsRoute().location);
+      context.go(PayloadsRoute().location);
     } catch (_) {
       if (!syntaxChecked) _nativeValidation = null;
       if (mounted) {
@@ -939,8 +960,11 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
           SnackBar(
             content: Text(
               syntaxChecked
-                  ? 'Could not save the payload'
-                  : 'Could not check script syntax. Try again.',
+                  ? uiText(context, 'Could not save the payload')
+                  : uiText(
+                      context,
+                      'Could not check script syntax. Try again.',
+                    ),
             ),
           ),
         );
@@ -953,9 +977,12 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
   Future<void> _delete(BuildContext context) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Delete payload',
-      message: 'Delete "${_nameCtrl.text}"? This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: uiText(context, 'Delete payload'),
+      message: uiText(
+        context,
+        'Delete "${_nameCtrl.text}"? This cannot be undone.',
+      ),
+      confirmLabel: uiText(context, 'Delete'),
       dangerous: true,
     );
     if (!ok) return;
@@ -966,7 +993,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     await _clearDraft();
 
     if (mounted) {
-      context.go(const PayloadsRoute().location);
+      context.go(PayloadsRoute().location);
     }
   }
 
@@ -977,10 +1004,10 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     await ref.read(payloadsControllerProvider.notifier).duplicate(id);
 
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Payload duplicated')));
-      context.go(const PayloadsRoute().location);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiText(context, 'Payload duplicated'))),
+      );
+      context.go(PayloadsRoute().location);
     }
   }
 
@@ -1009,23 +1036,23 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('DuckyScript Syntax'),
+        title: Text(uiText(context, 'DuckyScript Syntax')),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Text(
-                'Keystroke Injection',
+                uiText(context, 'Keystroke Injection'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               SizedBox(height: 8),
-              _SyntaxItem(cmd: 'STRING text', desc: 'Type text'),
+              const _SyntaxItem(cmd: 'STRING text', desc: 'Type text'),
               _SyntaxItem(cmd: 'STRINGLN text', desc: 'Type text + Enter'),
               _SyntaxItem(cmd: 'DELAY ms', desc: 'Wait milliseconds'),
               SizedBox(height: 12),
               Text(
-                'System Keys',
+                uiText(context, 'System Keys'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               SizedBox(height: 8),
@@ -1036,7 +1063,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
               _SyntaxItem(cmd: 'DELETE', desc: 'Press Delete'),
               SizedBox(height: 12),
               Text(
-                'Modifiers',
+                uiText(context, 'Modifiers'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               SizedBox(height: 8),
@@ -1046,7 +1073,7 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
               _SyntaxItem(cmd: 'CTRL c', desc: 'Ctrl+C'),
               SizedBox(height: 12),
               Text(
-                'Variables',
+                uiText(context, 'Variables'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               SizedBox(height: 8),
@@ -1058,12 +1085,15 @@ class _PayloadEditorScreenState extends ConsumerState<PayloadEditorScreen>
         ),
         actions: [
           TextButton(
-            onPressed: () => showConfigurationPage<void>(context, (_) => const _Hak5VariablesPage()),
-            child: const Text('Internal variables'),
+            onPressed: () => showConfigurationPage<void>(
+              context,
+              (_) => _Hak5VariablesPage(),
+            ),
+            child: Text(uiText(context, 'Internal variables')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(uiText(context, 'Close')),
           ),
         ],
       ),
@@ -1079,15 +1109,23 @@ class _Hak5VariablesPage extends StatelessWidget {
     r'$_HOST_OS': r'Read-only detected host OS, even after $_OS is assigned.',
     r'$_CURRENT_ATTACKMODE': 'Reports OFF, HID, storage, or HID plus storage when the USB configuration can be verified.',
     r'$_RANDOM_SEED': 'Writable 0–65535. Assigning reseeds the random generators; otherwise a fresh seed is chosen per run.',
-    r'$_RANDOM_CHAR_KEYCODE': 'Uses the selected layout and TapDucky’s scancode format.',
+    r'$_RANDOM_CHAR_KEYCODE':
+        'Uses the selected layout and TapDucky’s scancode format.',
     r'$_RANDOM_UINT16': 'Returns a random integer from 0 to 65,535, independent of the configured range.',
-    r'$_RANDOM_ASCII_LETTER': 'Returns the ASCII number for a random letter A–Z or a–z.',
-    r'$_BUTTON_ENABLED': 'Controls the optional Press button action in the task bar.',
-    r'$_BUTTON_USER_DEFINED': 'Controls the callback registered by BUTTON_DEF for on-phone taps.',
-    r'$_BUTTON_PUSH_RECEIVED': 'Set by Press button or Continue in the task bar.',
-    r'$_BUTTON_TIMEOUT': 'Minimum interval between accepted taps, in milliseconds.',
-    r'$_SYSTEM_LEDS_ENABLED': 'Controls the on-screen pulse at run start and completion.',
-    r'$_INJECTING_LEDS_ENABLED': 'Controls the on-screen pulse during script steps.',
+    r'$_RANDOM_ASCII_LETTER':
+        'Returns the ASCII number for a random letter A–Z or a–z.',
+    r'$_BUTTON_ENABLED':
+        'Controls the optional Press button action in the task bar.',
+    r'$_BUTTON_USER_DEFINED':
+        'Controls the callback registered by BUTTON_DEF for on-phone taps.',
+    r'$_BUTTON_PUSH_RECEIVED':
+        'Set by Press button or Continue in the task bar.',
+    r'$_BUTTON_TIMEOUT':
+        'Minimum interval between accepted taps, in milliseconds.',
+    r'$_SYSTEM_LEDS_ENABLED':
+        'Controls the on-screen pulse at run start and completion.',
+    r'$_INJECTING_LEDS_ENABLED':
+        'Controls the on-screen pulse during script steps.',
   };
 
   @override
@@ -1098,26 +1136,33 @@ class _Hak5VariablesPage extends StatelessWidget {
       ('Unavailable', DuckyScriptValidator.unsupportedHak5Variables),
     ];
     return Scaffold(
-      appBar: AppBar(leading: const CloseButton(), title: const Text('Hak5 variables')),
+      appBar: AppBar(
+        leading: CloseButton(),
+        title: Text(uiText(context, 'Hak5 variables')),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           children: [
             for (final (title, names) in groups)
               ExpansionTile(
-                title: Text('$title (${names.length})'),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                title: Text('${uiText(context, title)} (${names.length})'),
+                childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final name in names.toList()..sort())
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: EdgeInsets.symmetric(vertical: 4),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SelectableText(name, style: const TextStyle(fontFamily: 'monospace')),
-                          if (_compatibilityNotes[name] case final String note) Text(note),
+                          SelectableText(
+                            name,
+                            style: TextStyle(fontFamily: 'monospace'),
+                          ),
+                          if (_compatibilityNotes[name] case final String note)
+                            Text(uiText(context, note)),
                         ],
                       ),
                     ),
@@ -1150,12 +1195,18 @@ class _ValidationDialog extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     final estimate = engineEstimateMs == null
-        ? 'Rough estimate: ${result.estimatedDurationFormatted}'
-        : 'Estimated script time: ~${formatDuration(engineEstimateMs!)}';
+        ? uiText(
+            context,
+            'Rough estimate: ${result.estimatedDurationFormatted}',
+          )
+        : uiText(
+            context,
+            'Estimated script time: ~${formatDuration(engineEstimateMs!)}',
+          );
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('Validation results'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'Validation results')),
       ),
       body: SafeArea(
         top: false,
@@ -1169,37 +1220,55 @@ class _ValidationDialog extends StatelessWidget {
             ];
             final pending = snapshot.connectionState == ConnectionState.waiting;
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               itemCount: issues.length + 1,
               itemBuilder: (context, index) {
                 if (index > 0) return _IssueListTile(issue: issues[index - 1]);
                 return Card(
                   color: cs.surfaceContainerHighest,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${result.commandCount} commands'),
+                        Text(
+                          uiText(context, '${result.commandCount} commands'),
+                        ),
                         if (!result.hasErrors && nativeIssue == null) ...[
                           Text(estimate),
-                          const Text('Excludes host and scheduled waits.'),
+                          Text(
+                            uiText(
+                              context,
+                              'Excludes host and scheduled waits.',
+                            ),
+                          ),
                         ],
                         if (hasParameters)
-                          const Text(
-                            'Android checks syntax at run time using the supplied parameter values.',
+                          Text(
+                            uiText(
+                              context,
+                              'Android checks syntax at run time using the supplied parameter values.',
+                            ),
                           ),
                         Text(
-                          'Total delays: ${(result.totalDelayMs / 1000).toStringAsFixed(1)}s',
+                          uiText(
+                            context,
+                            'Total delays: ${(result.totalDelayMs / 1000).toStringAsFixed(1)}s',
+                          ),
                         ),
                         Text(
                           pending
-                              ? 'Checking Android syntax...'
+                              ? uiText(context, 'Checking Android syntax...')
                               : snapshot.hasError
-                              ? 'Could not check Android syntax.'
+                              ? uiText(
+                                  context,
+                                  'Could not check Android syntax.',
+                                )
                               : issues.isEmpty
-                              ? (hasParameters ? 'No editor issues found' : 'No issues found')
-                              : 'Issues (${issues.length})',
+                              ? (hasParameters
+                                    ? uiText(context, 'No editor issues found')
+                                    : uiText(context, 'No issues found'))
+                              : uiText(context, 'Issues (${issues.length})'),
                         ),
                       ],
                     ),
@@ -1243,11 +1312,11 @@ class _IssueListTile extends StatelessWidget {
 
     return ListTile(
       onTap: issue.line > 0 ? () => Navigator.pop(context, issue.line) : null,
-      trailing: issue.line > 0 ? const Icon(Icons.chevron_right) : null,
+      trailing: issue.line > 0 ? Icon(Icons.chevron_right) : null,
       dense: true,
       leading: Icon(icon, size: 20, color: color),
       title: Text(
-        issue.line > 0 ? 'Line ${issue.line}' : 'Script',
+        uiText(context, issue.line > 0 ? 'Line ${issue.line}' : 'Script'),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -1257,10 +1326,10 @@ class _IssueListTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 4),
-          Text(issue.message, style: const TextStyle(fontSize: 13)),
+          SizedBox(height: 4),
+          Text(uiText(context, issue.message), style: TextStyle(fontSize: 13)),
           if (issue.suggestion != null) ...[
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               issue.suggestion!,
               style: TextStyle(
@@ -1285,10 +1354,10 @@ class _SyntaxItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [DuckyScriptText(cmd), Text(desc)],
+        children: [DuckyScriptText(cmd), Text(uiText(context, desc))],
       ),
     );
   }
@@ -1308,24 +1377,24 @@ class _ParameterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.settings_input_component),
+      leading: Icon(Icons.settings_input_component),
       title: Text(param.label),
       subtitle: Text(
-        '{{${param.key}}} • ${param.type}${param.required ? " • required" : ""}',
+        '{{${param.key}}} • ${param.type}${param.required ? " • " + uiText(context, 'required') : ""}',
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (onEdit != null)
             IconButton(
-              icon: const Icon(Icons.edit, size: 20),
-              tooltip: 'Edit parameter',
+              icon: Icon(Icons.edit, size: 20),
+              tooltip: uiText(context, 'Edit parameter'),
               onPressed: onEdit,
             ),
           if (onDelete != null)
             IconButton(
-              icon: const Icon(Icons.delete, size: 20),
-              tooltip: 'Delete parameter',
+              icon: Icon(Icons.delete, size: 20),
+              tooltip: uiText(context, 'Delete parameter'),
               onPressed: onDelete,
             ),
         ],
@@ -1398,8 +1467,11 @@ class _ParameterEditorState extends State<_ParameterEditor> {
     }
 
     return ConfigurationPage(
-      title: widget.initial == null ? 'Add parameter' : 'Edit parameter',
-      actionLabel: 'Save',
+      title: uiText(
+        context,
+        widget.initial == null ? 'Add parameter' : 'Edit parameter',
+      ),
+      actionLabel: uiText(context, 'Save'),
       onAction: _save,
       child: Form(
         key: _formKey,
@@ -1411,37 +1483,41 @@ class _ParameterEditorState extends State<_ParameterEditor> {
               controller: _keyCtrl,
               autocorrect: false,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Key',
-                helperText: 'Use in the script as {{KEY}}.',
+              decoration: InputDecoration(
+                labelText: uiText(context, 'Key'),
+                helperText: uiText(context, 'Use in the script as {{KEY}}.'),
                 helperMaxLines: 2,
                 errorMaxLines: 3,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
                 final key = value?.trim() ?? '';
-                if (key.isEmpty) return 'Enter a key';
+                if (key.isEmpty) return uiText(context, 'Enter a key');
                 if (widget.reservedKeys.contains(key) &&
                     key != widget.initial?.key) {
-                  return 'This key is already in use';
+                  return uiText(context, 'This key is already in use');
                 }
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             TextFormField(
               controller: _labelCtrl,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Label',
-                helperText: 'Shown when configuring this payload.',
+              decoration: InputDecoration(
+                labelText: uiText(context, 'Label'),
+                helperText: uiText(
+                  context,
+                  'Shown when configuring this payload.',
+                ),
                 helperMaxLines: 2,
                 border: OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  (value?.trim().isEmpty ?? true) ? 'Enter a label' : null,
+              validator: (value) => (value?.trim().isEmpty ?? true)
+                  ? uiText(context, 'Enter a label')
+                  : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _type,
               isExpanded: true,
@@ -1450,7 +1526,7 @@ class _ParameterEditorState extends State<_ParameterEditor> {
                   DropdownMenuItem(
                     value: entry.key,
                     child: Text(
-                      entry.value,
+                      uiText(context, entry.value),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1459,35 +1535,35 @@ class _ParameterEditorState extends State<_ParameterEditor> {
               onChanged: (value) {
                 if (value != null) setState(() => _type = value);
               },
-              decoration: const InputDecoration(
-                labelText: 'Type',
+              decoration: InputDecoration(
+                labelText: uiText(context, 'Type'),
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _required,
-              title: const Text('Required'),
+              title: Text(uiText(context, 'Required')),
               onChanged: (value) => setState(() => _required = value),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             TextFormField(
               controller: _defaultCtrl,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Default value',
+              decoration: InputDecoration(
+                labelText: uiText(context, 'Default value'),
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             TextFormField(
               controller: _descCtrl,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Description',
+              decoration: InputDecoration(
+                labelText: uiText(context, 'Description'),
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
               ),

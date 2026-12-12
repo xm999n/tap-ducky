@@ -5,8 +5,17 @@ import 'package:dynamic_color/dynamic_color.dart';
 
 import '../state/controllers/app_settings_controller.dart';
 import '../state/controllers/dynamic_color_controller.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/ui_localized_text.dart';
 import 'router.dart';
 import 'theme.dart';
+
+// TapDucky uses material_ui widgets, so register their matching Material and
+// Cupertino delegates rather than Flutter's delegates for different widget types.
+const _appLocalizationDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
 
 class TapDuckyApp extends ConsumerWidget {
   const TapDuckyApp({super.key});
@@ -24,7 +33,11 @@ class TapDuckyApp extends ConsumerWidget {
             debugShowCheckedModeBanner: kDebugMode,
             title: 'TapDucky',
             theme: AppTheme.light(dynamicScheme: enabled ? lightDynamic : null),
-            darkTheme: AppTheme.dark(dynamicScheme: enabled ? darkDynamic : null),
+            localizationsDelegates: _appLocalizationDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            darkTheme: AppTheme.dark(
+              dynamicScheme: enabled ? darkDynamic : null,
+            ),
             home: const _BootScreen(),
           );
         },
@@ -36,7 +49,11 @@ class TapDuckyApp extends ConsumerWidget {
             debugShowCheckedModeBanner: kDebugMode,
             title: 'TapDucky',
             theme: AppTheme.light(dynamicScheme: enabled ? lightDynamic : null),
-            darkTheme: AppTheme.dark(dynamicScheme: enabled ? darkDynamic : null),
+            localizationsDelegates: _appLocalizationDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            darkTheme: AppTheme.dark(
+              dynamicScheme: enabled ? darkDynamic : null,
+            ),
             home: _ErrorScreen(error: e),
           );
         },
@@ -48,9 +65,18 @@ class TapDuckyApp extends ConsumerWidget {
             return MaterialApp.router(
               debugShowCheckedModeBanner: kDebugMode,
               title: 'TapDucky',
-              theme: AppTheme.light(dynamicScheme: enabled ? lightDynamic : null),
-              darkTheme: AppTheme.dark(dynamicScheme: enabled ? darkDynamic : null),
+              theme: AppTheme.light(
+                dynamicScheme: enabled ? lightDynamic : null,
+              ),
+              darkTheme: AppTheme.dark(
+                dynamicScheme: enabled ? darkDynamic : null,
+              ),
               themeMode: settings.themeMode,
+              locale: settings.localeCode == 'system'
+                  ? null
+                  : Locale(settings.localeCode),
+              localizationsDelegates: _appLocalizationDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: router,
             );
           },
@@ -95,9 +121,12 @@ class _ErrorScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.error_outline, size: 44),
                 const SizedBox(height: 12),
-                const Text('TapDucky failed to start', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                Text(
+                  uiText(context, 'TapDucky failed to start'),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
-                Text('$error', textAlign: TextAlign.center),
+                Text(uiText(context, '$error'), textAlign: TextAlign.center),
               ],
             ),
           ),

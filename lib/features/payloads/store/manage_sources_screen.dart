@@ -1,3 +1,5 @@
+import '../../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +12,8 @@ class ManageSourcesScreen extends ConsumerStatefulWidget {
   const ManageSourcesScreen({super.key});
 
   @override
-  ConsumerState<ManageSourcesScreen> createState() => _ManageSourcesScreenState();
+  ConsumerState<ManageSourcesScreen> createState() =>
+      _ManageSourcesScreenState();
 }
 
 class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
@@ -28,12 +31,12 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Sources'),
+        title: Text(uiText(context, 'Manage Sources')),
         actions: [
           if (!_editMode)
             IconButton(
-              tooltip: 'Edit',
-              icon: const Icon(Icons.tune),
+              tooltip: uiText(context, 'Edit'),
+              icon: Icon(Icons.tune),
               onPressed: () => setState(() {
                 _editMode = true;
                 _selected.clear();
@@ -41,26 +44,27 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
             )
           else ...[
             IconButton(
-              tooltip: 'Select all',
+              tooltip: uiText(context, 'Select all'),
               onPressed: sources.isEmpty
                   ? null
                   : () => setState(() {
-                        if (_selected.length == sources.length) {
-                          _selected.clear();
-                        } else {
-                          _selected
-                            ..clear()
-                            ..addAll(List.generate(sources.length, (i) => i));
-                        }
-                      }),
-              icon: const Icon(Icons.select_all),
+                      if (_selected.length == sources.length) {
+                        _selected.clear();
+                      } else {
+                        _selected
+                          ..clear()
+                          ..addAll(List.generate(sources.length, (i) => i));
+                      }
+                    }),
+              icon: Icon(Icons.select_all),
             ),
             IconButton(
-              tooltip: 'Delete selected',
+              tooltip: uiText(context, 'Delete selected'),
               onPressed: !hasSelection
                   ? null
                   : () async {
-                      final toRemove = _selected.toList()..sort((a, b) => b.compareTo(a));
+                      final toRemove = _selected.toList()
+                        ..sort((a, b) => b.compareTo(a));
                       for (final idx in toRemove) {
                         if (idx >= 0 && idx < sources.length) {
                           await ctrl.removeSource(sources[idx]);
@@ -72,17 +76,22 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Removed ${toRemove.length} source(s)'),
+                            content: Text(
+                              uiText(
+                                context,
+                                'Removed ${toRemove.length} source(s)',
+                              ),
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       }
                     },
-              icon: const Icon(Icons.delete_outline),
+              icon: Icon(Icons.delete_outline),
             ),
             IconButton(
-              tooltip: 'Done',
-              icon: const Icon(Icons.check),
+              tooltip: uiText(context, 'Done'),
+              icon: Icon(Icons.check),
               onPressed: () => setState(() {
                 _editMode = false;
                 _selected.clear();
@@ -93,8 +102,11 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
       ),
       body: sources.isEmpty
           ? _EmptyState(
-              title: 'No sources yet',
-              subtitle: 'Add a source from the store screen, then manage it here.',
+              title: uiText(context, 'No sources yet'),
+              subtitle: uiText(
+                context,
+                'Add a source from the store screen, then manage it here.',
+              ),
               icon: Icons.bookmarks_outlined,
             )
           : Column(
@@ -102,15 +114,23 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
                 if (_editMode)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.55),
+                    padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    color: theme.colorScheme.surfaceContainerHighest
+                        .withOpacity(0.55),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, size: 18, color: theme.colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.info_outline,
+                          size: 18,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Reorder sources, rename, or select multiple to delete.',
+                            uiText(
+                              context,
+                              'Reorder sources, rename, or select multiple to delete.',
+                            ),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -123,7 +143,7 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
                   child: _editMode
                       ? ReorderableListView.builder(
                           itemCount: sources.length,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: EdgeInsets.symmetric(vertical: 8),
                           onReorder: (oldIndex, newIndex) async {
                             final list = [...sources];
                             var ni = newIndex;
@@ -135,7 +155,9 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
                           itemBuilder: (context, index) {
                             final r = sources[index];
                             return _SourceTile(
-                              key: ValueKey('${r.owner}/${r.repo}/${r.branch}/${r.path}'),
+                              key: ValueKey(
+                                '${r.owner}/${r.repo}/${r.branch}/${r.path}',
+                              ),
                               repo: r,
                               index: index,
                               editMode: true,
@@ -154,19 +176,24 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
                           },
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: EdgeInsets.symmetric(vertical: 8),
                           itemCount: sources.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, __) => Divider(height: 1),
                           itemBuilder: (context, index) {
                             final r = sources[index];
                             return Dismissible(
-                              key: ValueKey('dismiss-${r.owner}/${r.repo}/${r.branch}/${r.path}'),
+                              key: ValueKey(
+                                'dismiss-${r.owner}/${r.repo}/${r.branch}/${r.path}',
+                              ),
                               direction: DismissDirection.endToStart,
                               background: Container(
                                 alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding: EdgeInsets.symmetric(horizontal: 16),
                                 color: theme.colorScheme.errorContainer,
-                                child: Icon(Icons.delete_outline, color: theme.colorScheme.onErrorContainer),
+                                child: Icon(
+                                  Icons.delete_outline,
+                                  color: theme.colorScheme.onErrorContainer,
+                                ),
                               ),
                               confirmDismiss: (_) => _confirmRemove(context, r),
                               onDismissed: (_) async {
@@ -193,21 +220,25 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
 
   Future<bool> _confirmRemove(BuildContext context, RepoRef refRepo) async {
     final ctrl = ref.read(payloadsStoreControllerProvider.notifier);
-    final alias =
-        (refRepo.alias?.trim().isNotEmpty == true) ? refRepo.alias!.trim() : '${refRepo.owner}/${refRepo.repo}';
+    final alias = (refRepo.alias?.trim().isNotEmpty == true)
+        ? refRepo.alias!.trim()
+        : '${refRepo.owner}/${refRepo.repo}';
 
     final res = await showConfirmDialog(
       context,
-      title: 'Remove source',
-      message: 'Remove "$alias" from your sources?',
-      confirmLabel: 'Remove',
+      title: uiText(context, 'Remove source'),
+      message: uiText(context, 'Remove "$alias" from your sources?'),
+      confirmLabel: uiText(context, 'Remove'),
     );
 
     if (res == true) {
       await ctrl.removeSource(refRepo);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Source removed'), behavior: SnackBarBehavior.floating),
+          SnackBar(
+            content: Text(uiText(context, 'Source removed')),
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
       return true;
@@ -221,9 +252,9 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
     final res = await showConfigurationPage<String>(
       context,
       (_) => TextConfigurationPage(
-        title: 'Rename source',
-        fieldLabel: 'Display name',
-        actionLabel: 'Save',
+        title: uiText(context, 'Rename source'),
+        fieldLabel: uiText(context, 'Display name'),
+        actionLabel: uiText(context, 'Save'),
         initialValue: current,
         multiline: false,
       ),
@@ -234,7 +265,10 @@ class _ManageSourcesScreenState extends ConsumerState<ManageSourcesScreen> {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Source renamed'), behavior: SnackBarBehavior.floating),
+        SnackBar(
+          content: Text(uiText(context, 'Source renamed')),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
@@ -265,13 +299,14 @@ class _SourceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final alias =
-        (repo.alias?.trim().isNotEmpty == true) ? repo.alias!.trim() : '${repo.owner}/${repo.repo}';
+    final alias = (repo.alias?.trim().isNotEmpty == true)
+        ? repo.alias!.trim()
+        : '${repo.owner}/${repo.repo}';
 
     final subtitle = repo.originalUrl;
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: editMode
           ? Checkbox(
               value: selected,
@@ -280,7 +315,11 @@ class _SourceTile extends StatelessWidget {
           : CircleAvatar(
               radius: 18,
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              child: Icon(Icons.source_outlined, size: 18, color: theme.colorScheme.onSurfaceVariant),
+              child: Icon(
+                Icons.source_outlined,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
       title: Text(alias, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -288,18 +327,19 @@ class _SourceTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: 'Rename',
+            tooltip: uiText(context, 'Rename'),
             onPressed: onRename,
-            icon: const Icon(Icons.edit_outlined),
+            icon: Icon(Icons.edit_outlined),
           ),
           IconButton(
-            tooltip: 'Remove',
+            tooltip: uiText(context, 'Remove'),
             onPressed: () async {
               await onRemove();
             },
-            icon: const Icon(Icons.delete_outline),
+            icon: Icon(Icons.delete_outline),
           ),
-          if (showDragHandle) const ReorderableDragStartListener(index: 0, child: SizedBox.shrink()),
+          if (showDragHandle)
+            ReorderableDragStartListener(index: 0, child: SizedBox.shrink()),
         ],
       ),
       onTap: editMode ? () => onToggleSelected(!selected) : onRename,
@@ -323,14 +363,14 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text(title, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(
               subtitle,
               textAlign: TextAlign.center,

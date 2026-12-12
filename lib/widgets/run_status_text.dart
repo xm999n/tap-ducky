@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/ui_localized_text.dart';
+
 import '../state/controllers/run_observation_controller.dart';
 
 class RunStatusText extends StatefulWidget {
@@ -63,10 +65,13 @@ class _RunStatusTextState extends State<RunStatusText> {
     final seconds = (remaining / 1000).ceil();
     return Text(
       [
-        if (line != null) 'Line $line',
-        widget.status,
+        if (line != null) uiText(context, 'Line $line'),
+        uiText(context, widget.status),
         if (seconds > 0)
-          '${observation!.conditionTimeout ? 'up to ' : ''}${seconds}s',
+          uiText(
+            context,
+            '${observation!.conditionTimeout ? 'up to ' : ''}${seconds}s',
+          ),
       ].join(' · '),
       style: widget.style,
       maxLines: widget.maxLines,

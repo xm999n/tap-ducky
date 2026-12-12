@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -27,7 +29,7 @@ class _AboutScreenState extends State<AboutScreen> {
   PackageInfo? _info;
   String? _logoAssetPath;
 
-  static const List<String> _logoCandidates = <String>[
+  static List<String> _logoCandidates = <String>[
     'assets/images/logo.png',
     'assets/logo.png',
   ];
@@ -63,7 +65,7 @@ class _AboutScreenState extends State<AboutScreen> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(uiText(context, message)),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -78,18 +80,21 @@ class _AboutScreenState extends State<AboutScreen> {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('No browser available'),
+            content: Text(uiText(context, 'No browser available')),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
         return;
       }
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Failed to open link'),
+            content: Text(uiText(context, 'Failed to open link')),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -99,7 +104,7 @@ class _AboutScreenState extends State<AboutScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to open: $e'),
+          content: Text(uiText(context, 'Failed to open: $e')),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -122,12 +127,19 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   String _packageName() => _info?.packageName ?? '—';
-  String _appName() => (_info?.appName.trim().isNotEmpty ?? false) ? _info!.appName : 'TapDucky';
+  String _appName() =>
+      (_info?.appName.trim().isNotEmpty ?? false) ? _info!.appName : 'TapDucky';
 
   List<_OtherApp> _otherApps() {
-    return const <_OtherApp>[
-      _OtherApp(name: 'IR Blaster', url: 'https://github.com/iodn/android-ir-blaster'),
-      _OtherApp(name: 'USBDevInfo', url: 'https://github.com/iodn/android-usb-device-info'),
+    return <_OtherApp>[
+      const _OtherApp(
+        name: 'IR Blaster',
+        url: 'https://github.com/iodn/android-ir-blaster',
+      ),
+      _OtherApp(
+        name: 'USBDevInfo',
+        url: 'https://github.com/iodn/android-usb-device-info',
+      ),
       _OtherApp(name: 'GadgetFS', url: 'https://github.com/iodn/gadgetfs'),
       _OtherApp(name: 'TapDucky', url: 'https://github.com/iodn/tap-ducky'),
       _OtherApp(name: 'HIDWiggle', url: 'https://github.com/iodn/hid-wiggle'),
@@ -146,9 +158,9 @@ class _AboutScreenState extends State<AboutScreen> {
     final year = DateTime.now().year;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+      appBar: AppBar(title: Text(uiText(context, 'About'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           Center(
             child: Column(
@@ -159,23 +171,25 @@ class _AboutScreenState extends State<AboutScreen> {
                   backgroundColor: cs.primaryContainer.withOpacity(0.7),
                   iconColor: cs.onPrimaryContainer,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   appName,
-                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
-                  'Version $ver',
+                  uiText(context, 'Version $ver'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: cs.onSurface.withOpacity(0.7),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Text(
-                  'KaijinLab Inc.',
+                  uiText(context, 'KaijinLab Inc.'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurface.withOpacity(0.8),
                     fontWeight: FontWeight.w800,
@@ -184,135 +198,171 @@ class _AboutScreenState extends State<AboutScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           SectionCard(
-            title: 'Links',
-            subtitle: 'Repository, issues, and donations',
+            title: uiText(context, 'Links'),
+            subtitle: uiText(context, 'Repository, issues, and donations'),
             leading: Icon(Icons.link_rounded, color: cs.primary),
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.code_rounded),
-                  title: const Text('Repository'),
+                  leading: Icon(Icons.code_rounded),
+                  title: Text(uiText(context, 'Repository')),
                   subtitle: Text(widget.repoUrl),
-                  trailing: const Icon(Icons.open_in_new_rounded),
+                  trailing: Icon(Icons.open_in_new_rounded),
                   onTap: () => _launchExternal(context, widget.repoUrl),
-                  onLongPress: () => _copy(context, widget.repoUrl, 'Repository link copied'),
+                  onLongPress: () => _copy(
+                    context,
+                    widget.repoUrl,
+                    uiText(context, 'Repository link copied'),
+                  ),
                 ),
-                const Divider(height: 1),
+                Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.bug_report_outlined),
-                  title: const Text('Report an issue'),
+                  leading: Icon(Icons.bug_report_outlined),
+                  title: Text(uiText(context, 'Report an issue')),
                   subtitle: Text(widget.issuesUrl),
-                  trailing: const Icon(Icons.open_in_new_rounded),
+                  trailing: Icon(Icons.open_in_new_rounded),
                   onTap: () => _launchExternal(context, widget.issuesUrl),
-                  onLongPress: () => _copy(context, widget.issuesUrl, 'Issues link copied'),
+                  onLongPress: () => _copy(
+                    context,
+                    widget.issuesUrl,
+                    uiText(context, 'Issues link copied'),
+                  ),
                 ),
-                const Divider(height: 1),
+                Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.favorite_rounded),
-                  title: const Text('Donate via Liberapay'),
+                  leading: Icon(Icons.favorite_rounded),
+                  title: Text(uiText(context, 'Donate via Liberapay')),
                   subtitle: Text(widget.liberapayUrl),
-                  trailing: const Icon(Icons.open_in_new_rounded),
+                  trailing: Icon(Icons.open_in_new_rounded),
                   onTap: () => _launchExternal(context, widget.liberapayUrl),
-                  onLongPress: () => _copy(context, widget.liberapayUrl, 'Liberapay link copied'),
+                  onLongPress: () => _copy(
+                    context,
+                    widget.liberapayUrl,
+                    uiText(context, 'Liberapay link copied'),
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
-            title: 'What this app is',
-            subtitle: 'USB HID attack framework',
+            title: uiText(context, 'What this app is'),
+            subtitle: uiText(context, 'USB HID attack framework'),
             leading: Icon(Icons.keyboard, color: cs.primary),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'TapDucky executes keystroke injection payloads on Android devices with USB gadget support. It simulates keyboards and mice, schedules payloads, and supports DuckyScript-style flows. No accounts, no tracking, no ads.',
+                    uiText(
+                      context,
+                      'TapDucky executes keystroke injection payloads on Android devices with USB gadget support. It simulates keyboards and mice, schedules payloads, and supports DuckyScript-style flows. No accounts, no tracking, no ads.',
+                    ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: cs.onSurface.withOpacity(0.85),
                       height: 1.35,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Wrap(
+                  SizedBox(height: 12),
+                  Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      SupportPill(icon: Icons.keyboard, label: 'HID Keyboard'),
-                      SupportPill(icon: Icons.mouse, label: 'Mouse Control'),
-                      SupportPill(icon: Icons.code, label: 'DuckyScript'),
-                      SupportPill(icon: Icons.schedule, label: 'Scheduling'),
+                      SupportPill(
+                        icon: Icons.keyboard,
+                        label: uiText(context, 'HID Keyboard'),
+                      ),
+                      SupportPill(
+                        icon: Icons.mouse,
+                        label: uiText(context, 'Mouse Control'),
+                      ),
+                      SupportPill(
+                        icon: Icons.code,
+                        label: uiText(context, 'DuckyScript'),
+                      ),
+                      SupportPill(
+                        icon: Icons.schedule,
+                        label: uiText(context, 'Scheduling'),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
-            title: 'Build information',
-            subtitle: 'Version, package, and build mode',
+            title: uiText(context, 'Build information'),
+            subtitle: uiText(context, 'Version, package, and build mode'),
             leading: Icon(Icons.info_outline, color: cs.primary),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(14),
               child: Column(
                 children: [
-                  _InfoRow(label: 'App', value: appName),
-                  const SizedBox(height: 10),
-                  _InfoRow(label: 'Version', value: ver),
-                  const SizedBox(height: 10),
-                  _InfoRow(label: 'Package', value: pkg),
-                  const SizedBox(height: 10),
-                  _InfoRow(label: 'Build', value: mode),
+                  _InfoRow(label: uiText(context, 'App'), value: appName),
+                  SizedBox(height: 10),
+                  _InfoRow(label: uiText(context, 'Version'), value: ver),
+                  SizedBox(height: 10),
+                  _InfoRow(label: uiText(context, 'Package'), value: pkg),
+                  SizedBox(height: 10),
+                  _InfoRow(label: uiText(context, 'Build'), value: mode),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
-            title: 'Other apps by KaijinLab',
-            subtitle: 'More security and hardware-adjacent tools',
+            title: uiText(context, 'Other apps by KaijinLab'),
+            subtitle: uiText(
+              context,
+              'More security and hardware-adjacent tools',
+            ),
             leading: Icon(Icons.apps_rounded, color: cs.primary),
             child: Column(
               children: [
                 for (final a in _otherApps()) ...[
                   ListTile(
-                    leading: const Icon(Icons.launch_rounded),
+                    leading: Icon(Icons.launch_rounded),
                     title: Text(a.name),
-                    subtitle: const Text('Open GitHub repository'),
-                    trailing: const Icon(Icons.open_in_new_rounded),
+                    subtitle: Text(uiText(context, 'Open GitHub repository')),
+                    trailing: Icon(Icons.open_in_new_rounded),
                     onTap: () => _launchExternal(context, a.url),
-                    onLongPress: () => _copy(context, a.url, 'Repository link copied'),
+                    onLongPress: () =>
+                        _copy(context, a.url, 'Repository link copied'),
                   ),
-                  if (a != _otherApps().last) const Divider(height: 1),
+                  if (a != _otherApps().last) Divider(height: 1),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
-            title: 'Legal',
-            subtitle: 'Open-source licenses and acknowledgements',
+            title: uiText(context, 'Legal'),
+            subtitle: uiText(
+              context,
+              'Open-source licenses and acknowledgements',
+            ),
             leading: Icon(Icons.gavel_rounded, color: cs.primary),
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.article_outlined),
-                  title: const Text('Open-source licenses'),
-                  subtitle: const Text('View third-party dependency licenses'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  leading: Icon(Icons.article_outlined),
+                  title: Text(uiText(context, 'Open-source licenses')),
+                  subtitle: Text(
+                    uiText(context, 'View third-party dependency licenses'),
+                  ),
+                  trailing: Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     showLicensePage(
                       context: context,
                       applicationName: appName,
                       applicationVersion: ver,
                       applicationIcon: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(16),
                         child: _AppLogo(
                           assetPath: _logoAssetPath,
                           size: 56,
@@ -323,11 +373,13 @@ class _AboutScreenState extends State<AboutScreen> {
                     );
                   },
                 ),
-                const Divider(height: 1),
+                Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.content_copy_rounded),
-                  title: const Text('Copy build details'),
-                  subtitle: const Text('Version + package + build mode'),
+                  leading: Icon(Icons.content_copy_rounded),
+                  title: Text(uiText(context, 'Copy build details')),
+                  subtitle: Text(
+                    uiText(context, 'Version + package + build mode'),
+                  ),
                   onTap: () {
                     final text =
                         '$appName\nVersion: $ver\nPackage: $pkg\nBuild: $mode\nRepo: ${widget.repoUrl}\n';
@@ -337,10 +389,10 @@ class _AboutScreenState extends State<AboutScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Center(
             child: Text(
-              '© $year KaijinLab • Open-source software',
+              uiText(context, '© $year KaijinLab • Open-source software'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: cs.onSurface.withOpacity(0.55),
                 fontWeight: FontWeight.w700,
@@ -358,10 +410,7 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow({
-    required this.label,
-    required this.value,
-  });
+  const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +430,7 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Expanded(
           child: SelectableText(
             value,
@@ -451,8 +500,5 @@ class _OtherApp {
   final String name;
   final String url;
 
-  const _OtherApp({
-    required this.name,
-    required this.url,
-  });
+  const _OtherApp({required this.name, required this.url});
 }

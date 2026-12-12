@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/payload.dart';
+import '../l10n/ui_localized_text.dart';
 
 class PayloadParameterField extends StatelessWidget {
   const PayloadParameterField({
@@ -15,7 +16,7 @@ class PayloadParameterField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = parameter.required
-        ? '${parameter.label} (required)'
+        ? '${parameter.label} ${uiText(context, '(required)')}'
         : parameter.label;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

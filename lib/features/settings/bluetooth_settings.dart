@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,21 +14,19 @@ class BluetoothSettings extends ConsumerWidget {
     final async = ref.watch(appSettingsControllerProvider);
     final name = async.value?.bleAdvertisedName;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Card(
           child: ListTile(
-            leading: const Icon(Icons.badge_outlined),
-            title: const Text('Advertised name'),
+            leading: Icon(Icons.badge_outlined),
+            title: Text(uiText(context, 'Advertised name')),
             subtitle: Text(
               name ?? AppSettings.defaultBleAdvertisedName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: name == null
-                ? null
-                : () => _editName(context, ref, name),
+            trailing: Icon(Icons.chevron_right),
+            onTap: name == null ? null : () => _editName(context, ref, name),
           ),
         ),
       ],
@@ -52,7 +52,11 @@ class BluetoothSettings extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not save the Bluetooth name.')),
+          SnackBar(
+            content: Text(
+              uiText(context, 'Could not save the Bluetooth name.'),
+            ),
+          ),
         );
     }
   }
@@ -81,7 +85,7 @@ class _AdvertisedNameDialogState extends State<_AdvertisedNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Advertised name'),
+      title: Text(uiText(context, 'Advertised name')),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -90,17 +94,17 @@ class _AdvertisedNameDialogState extends State<_AdvertisedNameDialog> {
         enableSuggestions: false,
         textInputAction: TextInputAction.done,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'Name'),
+        decoration: InputDecoration(labelText: uiText(context, 'Name')),
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(uiText(context, 'Cancel')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Save'),
+          child: Text(uiText(context, 'Save')),
         ),
       ],
     );

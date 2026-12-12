@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/router.dart';
+import '../l10n/ui_localized_text.dart';
 import '../data/models/payload.dart';
 import '../data/services/hardware_keys_service.dart';
 import '../features/settings/app_updates_screen.dart';
@@ -343,9 +344,12 @@ class _AppShellState extends ConsumerState<AppShell>
       payload = _findPayloadById(payloads, boundId);
       if (payload == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'The payload assigned to this hotkey is no longer available.',
+              uiText(
+                context,
+                'The payload assigned to this hotkey is no longer available.',
+              ),
             ),
             duration: Duration(seconds: 3),
           ),
@@ -362,9 +366,12 @@ class _AppShellState extends ConsumerState<AppShell>
     final params = _defaultParamsOrNull(payload);
     if (params == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Selected payload requires parameters. Open Execute to configure and run.',
+            uiText(
+              context,
+              'Selected payload requires parameters. Open Execute to configure and run.',
+            ),
           ),
           duration: Duration(seconds: 2),
         ),
@@ -409,9 +416,12 @@ class _AppShellState extends ConsumerState<AppShell>
     final params = _defaultParamsOrNull(payload);
     if (params == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Most recent payload requires parameters. Open Execute to configure and run.',
+            uiText(
+              context,
+              'Most recent payload requires parameters. Open Execute to configure and run.',
+            ),
           ),
           duration: Duration(seconds: 2),
         ),
@@ -464,31 +474,31 @@ class _AppShellState extends ConsumerState<AppShell>
                     break;
                 }
               },
-              destinations: const [
+              destinations: [
                 NavigationDestination(
                   icon: Icon(Icons.dashboard_outlined),
                   selectedIcon: Icon(Icons.dashboard),
-                  label: 'Dashboard',
+                  label: uiText(context, 'Dashboard'),
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.inventory_2_outlined),
                   selectedIcon: Icon(Icons.inventory_2),
-                  label: 'Payloads',
+                  label: uiText(context, 'Payloads'),
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.play_circle_outline),
                   selectedIcon: Icon(Icons.play_circle),
-                  label: 'Execute',
+                  label: uiText(context, 'Execute'),
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.schedule_outlined),
                   selectedIcon: Icon(Icons.schedule),
-                  label: 'Schedule',
+                  label: uiText(context, 'Schedule'),
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.settings_outlined),
                   selectedIcon: Icon(Icons.settings),
-                  label: 'Settings',
+                  label: uiText(context, 'Settings'),
                 ),
               ],
             ),

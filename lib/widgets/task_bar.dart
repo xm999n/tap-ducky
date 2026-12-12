@@ -1,6 +1,9 @@
+import '../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../app/router.dart';
 import '../data/models/execution_outcome.dart';
 import 'arm_profile_sheet.dart';
@@ -44,25 +47,30 @@ class TaskBar extends ConsumerWidget {
     };
 
     final title = exec.isRunning
-        ? 'Executing: ${exec.payloadName ?? 'payload'}'
+        ? '${uiText(context, 'Executing')}: ${exec.payloadName ?? uiText(context, 'payload')}'
         : outcome == null
-        ? 'Execution'
-        : 'Last run: ${outcome.label}';
+        ? uiText(context, 'Execution')
+        : '${uiText(context, 'Last run')}: ${outcome.label}';
 
     final subtitle = exec.isRunning
         ? observation?.determinate == true && observation?.waitUntil == null
-            ? '${(exec.progress * 100).round()}% · ${exec.status}'
-            : exec.status
+              ? '${(exec.progress * 100).round()}% · ${exec.status}'
+              : exec.status
         : outcome == null || exec.status == outcome.label
         ? null
         : exec.status;
-    final buttonPromptId = exec.isRunning && !exec.stopRequested ? exec.buttonPromptId : null;
-    final showScriptButton = exec.isRunning && !exec.stopRequested && exec.scriptButtonAvailable;
+    final buttonPromptId = exec.isRunning && !exec.stopRequested
+        ? exec.buttonPromptId
+        : null;
+    final showScriptButton =
+        exec.isRunning && !exec.stopRequested && exec.scriptButtonAvailable;
     final Object? pulseKey;
     if (exec.stopRequested) {
       pulseKey = null;
     } else if (exec.isRunning && exec.activityStep > 0) {
-      pulseKey = exec.activityIndicatorEnabled ? (exec.executionId, 'activity', exec.activityStep) : null;
+      pulseKey = exec.activityIndicatorEnabled
+          ? (exec.executionId, 'activity', exec.activityStep)
+          : null;
     } else {
       pulseKey = exec.systemIndicatorEnabled && exec.systemIndicatorStep > 0
           ? (exec.executionId, 'system', exec.systemIndicatorStep)
@@ -76,10 +84,10 @@ class TaskBar extends ConsumerWidget {
         child: AnimatedSize(
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
-              : const Duration(milliseconds: 220),
+              : Duration(milliseconds: 220),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            constraints: BoxConstraints(minHeight: 56),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -88,7 +96,7 @@ class TaskBar extends ConsumerWidget {
                   pulseKey: pulseKey,
                 ),
                 if (!exec.isRunning && outcomeIcon != null) ...[
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Icon(
                     outcomeIcon,
                     size: 16,
@@ -99,18 +107,24 @@ class TaskBar extends ConsumerWidget {
                     },
                   ),
                 ],
-                if (exec.isRunning && exec.scriptIndicator != ScriptIndicator.off) ...[
-                  const SizedBox(width: 6),
+                if (exec.isRunning &&
+                    exec.scriptIndicator != ScriptIndicator.off) ...[
+                  SizedBox(width: 6),
                   Semantics(
-                    label: 'Script indicator: ${exec.scriptIndicator.name}',
+                    label: uiText(
+                      context,
+                      'Script indicator: ${exec.scriptIndicator.name}',
+                    ),
                     child: Icon(
                       Icons.circle,
                       size: 10,
-                      color: exec.scriptIndicator == ScriptIndicator.red ? cs.error : Colors.green,
+                      color: exec.scriptIndicator == ScriptIndicator.red
+                          ? cs.error
+                          : Colors.green,
                     ),
                   ),
                 ],
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,55 +134,70 @@ class TaskBar extends ConsumerWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                           height: 1.2,
                         ),
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         RunStatusText(
                           status: subtitle,
                           observation: observation,
                           maxLines: exec.inputReleaseUnconfirmed ? null : 1,
-                          style: const TextStyle(fontSize: 11, height: 1.2),
+                          style: TextStyle(fontSize: 11, height: 1.2),
                         ),
                       ],
                       if (!exec.isRunning && exec.inputReleaseUnconfirmed)
                         TextButton(
                           onPressed: exec.panicAvailable
-                              ? () => ref.read(executionControllerProvider.notifier).retryInputRelease()
+                              ? () => ref
+                                    .read(executionControllerProvider.notifier)
+                                    .retryInputRelease()
                               : null,
-                          child: const Text('Retry input release'),
+                          child: Text(uiText(context, 'Retry input release')),
                         ),
                       if (buttonPromptId != null || showScriptButton) ...[
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Wrap(
                           spacing: 8,
                           children: [
                             FilledButton(
                               onPressed: () {
-                                final controller = ref.read(executionControllerProvider.notifier);
+                                final controller = ref.read(
+                                  executionControllerProvider.notifier,
+                                );
                                 if (buttonPromptId == null) {
-                                  controller.pressScriptButton(exec.executionId);
+                                  controller.pressScriptButton(
+                                    exec.executionId,
+                                  );
                                 } else {
-                                  controller.confirmButtonPrompt(buttonPromptId);
+                                  controller.confirmButtonPrompt(
+                                    buttonPromptId,
+                                  );
                                 }
                               },
-                              child: Text(buttonPromptId == null ? 'Press button' : 'Continue'),
+                              child: Text(
+                                uiText(
+                                  context,
+                                  buttonPromptId == null
+                                      ? 'Press button'
+                                      : 'Continue',
+                                ),
+                              ),
                             ),
                             TextButton(
                               onPressed: () => ref
                                   .read(executionControllerProvider.notifier)
                                   .stop(),
-                              child: const Text('Stop'),
+                              child: Text(uiText(context, 'Stop')),
                             ),
                           ],
                         ),
                       ],
                       if (expanded) ...[
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
@@ -176,33 +205,37 @@ class TaskBar extends ConsumerWidget {
                               _chip(
                                 context,
                                 icon: Icons.list_alt,
-                                label: 'Logs',
-                                onTap: () =>
-                                    context.push(const LogsRoute().location),
+                                label: uiText(context, 'Logs'),
+                                onTap: () => context.push(LogsRoute().location),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8),
                               _chip(
                                 context,
                                 icon: Icons.phone_android,
-                                label: 'Device',
+                                label: uiText(context, 'Device'),
                                 onTap: () =>
-                                    context.push(const DeviceRoute().location),
+                                    context.push(DeviceRoute().location),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8),
                               _chip(
                                 context,
                                 icon: hid.sessionArmed
                                     ? Icons.lock_open
                                     : Icons.lock_outline,
-                                label: hid.sessionArmed ? 'Disarm' : 'Arm',
+                                label: uiText(
+                                  context,
+                                  hid.sessionArmed ? 'Disarm' : 'Arm',
+                                ),
                                 onTap: () => toggleUsbSession(context, ref),
                               ),
-                              if (exec.isRunning && buttonPromptId == null && !showScriptButton) ...[
-                                const SizedBox(width: 8),
+                              if (exec.isRunning &&
+                                  buttonPromptId == null &&
+                                  !showScriptButton) ...[
+                                SizedBox(width: 8),
                                 _chip(
                                   context,
                                   icon: Icons.stop,
-                                  label: 'Stop',
+                                  label: uiText(context, 'Stop'),
                                   onTap: () => ref
                                       .read(
                                         executionControllerProvider.notifier,
@@ -218,7 +251,7 @@ class TaskBar extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Icon(
                   expanded ? Icons.expand_more : Icons.expand_less,
                   size: 20,
@@ -244,8 +277,8 @@ class TaskBar extends ConsumerWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        constraints: BoxConstraints(minHeight: 48),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: dangerous ? cs.errorContainer : cs.surface,
           borderRadius: BorderRadius.circular(999),
@@ -255,7 +288,7 @@ class TaskBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 16, color: dangerous ? cs.onErrorContainer : null),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
@@ -286,12 +319,14 @@ class _StatusDot extends StatelessWidget {
       height: 10,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
-    if (!ok || pulseKey == null || MediaQuery.disableAnimationsOf(context)) return dot;
+    if (!ok || pulseKey == null || MediaQuery.disableAnimationsOf(context))
+      return dot;
     return TweenAnimationBuilder<double>(
       key: ValueKey(pulseKey),
       tween: Tween<double>(begin: 0.45, end: 1),
-      duration: const Duration(milliseconds: 220),
-      builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+      duration: Duration(milliseconds: 220),
+      builder: (context, opacity, child) =>
+          Opacity(opacity: opacity, child: child),
       child: dot,
     );
   }

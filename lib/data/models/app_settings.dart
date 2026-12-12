@@ -9,6 +9,7 @@ const Object _manualHostOsUnchanged = Object();
 class AppSettings {
   const AppSettings({
     required this.themeMode,
+    this.localeCode = 'system',
     required this.enableLogging,
     required this.simulateRootAvailable,
     required this.simulateHidSupported,
@@ -32,6 +33,7 @@ class AppSettings {
   });
 
   final ThemeMode themeMode;
+  final String localeCode;
   final bool enableLogging;
   final bool simulateRootAvailable;
   final bool simulateHidSupported;
@@ -85,6 +87,7 @@ class AppSettings {
 
   AppSettings copyWith({
     ThemeMode? themeMode,
+    String? localeCode,
     bool? enableLogging,
     bool? simulateRootAvailable,
     bool? simulateHidSupported,
@@ -108,6 +111,7 @@ class AppSettings {
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
+      localeCode: localeCode ?? this.localeCode,
       enableLogging: enableLogging ?? this.enableLogging,
       simulateRootAvailable:
           simulateRootAvailable ?? this.simulateRootAvailable,
@@ -140,6 +144,7 @@ class AppSettings {
 
   Map<String, dynamic> toJson() => {
     'themeMode': themeMode.name,
+    'localeCode': localeCode,
     'enableLogging': enableLogging,
     'simulateRootAvailable': simulateRootAvailable,
     'simulateHidSupported': simulateHidSupported,
@@ -281,6 +286,11 @@ class AppSettings {
         (e) => e.name == theme,
         orElse: () => ThemeMode.system,
       ),
+      localeCode: switch (json['localeCode']?.toString().toLowerCase()) {
+        'zh' => 'zh',
+        'en' => 'en',
+        _ => 'system',
+      },
       enableLogging: (json['enableLogging'] ?? true) == true,
       simulateRootAvailable: (json['simulateRootAvailable'] ?? true) == true,
       simulateHidSupported: (json['simulateHidSupported'] ?? true) == true,

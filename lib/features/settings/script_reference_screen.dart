@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'script_reference_data.dart';
@@ -36,41 +38,46 @@ class _ScriptReferenceScreenState extends State<ScriptReferenceScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('DuckyScript reference'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'DuckyScript reference')),
       ),
       body: SafeArea(
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(maxWidth: 680),
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: TextField(
                     controller: _search,
                     onChanged: (_) => setState(() {}),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      labelText: 'Search commands and variables',
-                      prefixIcon: const Icon(Icons.search),
+                      labelText: uiText(
+                        context,
+                        'Search commands and variables',
+                      ),
+                      prefixIcon: Icon(Icons.search),
                       suffixIcon: _search.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: uiText(context, 'Clear search'),
                               onPressed: () => setState(_search.clear),
-                              icon: const Icon(Icons.clear),
+                              icon: Icon(Icons.clear),
                             ),
                     ),
                   ),
                 ),
                 Expanded(
                   child: rows.isEmpty
-                      ? const Center(child: Text('No matching entries.'))
+                      ? Center(
+                          child: Text(uiText(context, 'No matching entries.')),
+                        )
                       : ListView.builder(
                           key: ValueKey(query),
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           itemCount: rows.length,
@@ -78,10 +85,7 @@ class _ScriptReferenceScreenState extends State<ScriptReferenceScreen> {
                             final (section, entry) = rows[index];
                             if (entry == null) {
                               return Padding(
-                                padding: const EdgeInsets.only(
-                                  top: 16,
-                                  bottom: 12,
-                                ),
+                                padding: EdgeInsets.only(top: 16, bottom: 12),
                                 child: Semantics(
                                   header: true,
                                   child: Text(
@@ -92,7 +96,7 @@ class _ScriptReferenceScreenState extends State<ScriptReferenceScreen> {
                               );
                             }
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
+                              padding: EdgeInsets.only(bottom: 16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -103,7 +107,7 @@ class _ScriptReferenceScreenState extends State<ScriptReferenceScreen> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  SizedBox(height: 4),
                                   Text(entry.description),
                                 ],
                               ),

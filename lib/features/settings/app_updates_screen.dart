@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,10 +99,12 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
   Future<void> _install(String version) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Download update from GitHub?',
-      message:
-          'This downloads an APK from GitHub outside F-Droid\'s build and verification process. If you installed TapDucky through F-Droid, update it there instead.',
-      confirmLabel: 'Download APK',
+      title: uiText(context, 'Download update from GitHub?'),
+      message: uiText(
+        context,
+        'This downloads an APK from GitHub outside F-Droid\'s build and verification process. If you installed TapDucky through F-Droid, update it there instead.',
+      ),
+      confirmLabel: uiText(context, 'Download APK'),
     );
     if (!confirmed || !mounted) return;
     setState(() {
@@ -115,9 +119,10 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
       );
       if (!mounted) return;
       setState(
-        () => _message = opened == true
-            ? 'Confirm the update in the Android installer.'
-            : 'Allow installs from TapDucky in Android Settings, then try again.',
+        () => _message = uiText(
+          context,
+          opened == true ? 'Confirm the update in the Android installer.' : 'Allow installs from TapDucky in Android Settings, then try again.',
+        ),
       );
     } catch (error) {
       _showError(error, 'Could not download or open the update.');
@@ -130,9 +135,10 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
     if (!mounted) return;
     setState(() {
       _failed = true;
-      _message = error is PlatformException
-          ? error.message ?? fallback
-          : fallback;
+      _message = uiText(
+        context,
+        error is PlatformException ? error.message ?? fallback : fallback,
+      );
     });
   }
 
@@ -151,40 +157,47 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
 
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('App updates'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'App updates')),
       ),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             if (installed is String)
               ListTile(
-                title: const Text('Installed version'),
+                title: Text(uiText(context, 'Installed version')),
                 subtitle: Text(installed),
               ),
             if (release != null)
               ListTile(
-                title: Text('Version ${release['version']} available'),
+                title: Text(
+                  uiText(context, 'Version ${release['version']} available'),
+                ),
                 subtitle: release['installable'] != true
-                    ? const Text('No verified APK for this device.')
+                    ? Text(uiText(context, 'No verified APK for this device.'))
                     : installBlocked
-                    ? const Text('Disarm the USB session before updating.')
+                    ? Text(
+                        uiText(
+                          context,
+                          'Disarm the USB session before updating.',
+                        ),
+                      )
                     : null,
               ),
             if (busy) ...[
               Text(
                 _installing
-                    ? 'Downloading and verifying the APK...'
-                    : 'Checking GitHub...',
+                    ? uiText(context, 'Downloading and verifying the APK...')
+                    : uiText(context, 'Checking GitHub...'),
               ),
-              const SizedBox(height: 8),
-              const LinearProgressIndicator(),
+              SizedBox(height: 8),
+              LinearProgressIndicator(),
             ],
             if (_message case final String message)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: EdgeInsets.symmetric(vertical: 8),
                 child: Semantics(
                   liveRegion: true,
                   child: Text(
@@ -204,13 +217,13 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
                     onPressed: busy || installBlocked
                         ? null
                         : () => _install(release!['version'] as String),
-                    icon: const Icon(Icons.system_update),
-                    label: const Text('Download and install'),
+                    icon: Icon(Icons.system_update),
+                    label: Text(uiText(context, 'Download and install')),
                   ),
                 OutlinedButton.icon(
                   onPressed: busy ? null : _check,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Check for updates'),
+                  icon: Icon(Icons.refresh),
+                  label: Text(uiText(context, 'Check for updates')),
                 ),
                 TextButton.icon(
                   onPressed: () async {
@@ -228,14 +241,14 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
                       _showError(error, 'Could not open GitHub Releases.');
                     }
                   },
-                  icon: const Icon(Icons.open_in_new),
-                  label: const Text('GitHub releases'),
+                  icon: Icon(Icons.open_in_new),
+                  label: Text(uiText(context, 'GitHub releases')),
                 ),
               ],
             ),
-            const Divider(height: 32),
+            Divider(height: 32),
             SwitchListTile(
-              title: const Text('Update notifications'),
+              title: Text(uiText(context, 'Update notifications')),
               value: notificationsEnabled,
               onChanged: _settings == null || _changingPreference
                   ? null
@@ -244,9 +257,9 @@ class _AppUpdatesScreenState extends ConsumerState<AppUpdatesScreen>
             if (notificationsEnabled &&
                 _settings?['notificationsAllowed'] != true)
               ListTile(
-                leading: const Icon(Icons.notifications_off_outlined),
-                title: const Text('Android notifications are off'),
-                trailing: const Icon(Icons.open_in_new),
+                leading: Icon(Icons.notifications_off_outlined),
+                title: Text(uiText(context, 'Android notifications are off')),
+                trailing: Icon(Icons.open_in_new),
                 onTap: () async {
                   try {
                     await appUpdatesChannel.invokeMethod<void>(

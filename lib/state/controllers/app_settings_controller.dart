@@ -30,6 +30,18 @@ class AppSettingsController extends AsyncNotifier<AppSettings> {
     await _save(s);
   }
 
+  Future<void> setLocaleCode(String localeCode) async {
+    final normalized = switch (localeCode.toLowerCase()) {
+      'zh' => 'zh',
+      'en' => 'en',
+      _ => 'system',
+    };
+    final s = (state.value ?? AppSettings.defaults()).copyWith(
+      localeCode: normalized,
+    );
+    await _save(s);
+  }
+
   Future<void> setEnableLogging(bool v) async {
     final s = (state.value ?? AppSettings.defaults()).copyWith(
       enableLogging: v,

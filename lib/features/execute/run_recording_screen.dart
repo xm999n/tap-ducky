@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,16 +18,16 @@ class RunRecordingScreen extends ConsumerWidget {
     final recording = ref.watch(runRecordingProvider(executionId));
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('Run details'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'Run details')),
         actions: [
           if (recording.value case final data?)
             IconButton(
-              tooltip: 'Share this run',
-              icon: const Icon(Icons.ios_share),
+              tooltip: uiText(context, 'Share this run'),
+              icon: Icon(Icons.ios_share),
               onPressed: () => Share.share(
-                const JsonEncoder.withIndent('  ').convert(data.toShareJson()),
-                subject: 'TapDucky run recording',
+                JsonEncoder.withIndent('  ').convert(data.toShareJson()),
+                subject: uiText(context, 'TapDucky run recording'),
               ),
             ),
         ],
@@ -33,11 +35,14 @@ class RunRecordingScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: recording.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) =>
-              const Center(child: Text('Could not load this recording')),
+          loading: () => Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Text(uiText(context, 'Could not load this recording')),
+          ),
           data: (data) => data == null
-              ? const Center(child: Text('No recording for this run'))
+              ? Center(
+                  child: Text(uiText(context, 'No recording for this run')),
+                )
               : ListView(
                   children: [
                     for (final event in data.events)
@@ -45,17 +50,27 @@ class RunRecordingScreen extends ConsumerWidget {
                         title: Text(event.kind.label),
                         subtitle: Text(
                           [
-                            '+${(event.elapsedMs / 1000).toStringAsFixed(2)} s',
-                            if (event.line case final line?) 'Line $line',
+                            uiText(
+                              context,
+                              '+${(event.elapsedMs / 1000).toStringAsFixed(2)} s',
+                            ),
+                            if (event.line case final line?)
+                              uiText(context, 'Line $line'),
                             if (event.waitMs case final ms?)
-                              '${(ms / 1000).toStringAsFixed(1)} s wait',
+                              uiText(
+                                context,
+                                '${(ms / 1000).toStringAsFixed(1)} s wait',
+                              ),
                           ].join(' · '),
                         ),
                       ),
                     if (data.omittedEvents > 0)
                       ListTile(
                         title: Text(
-                          '${data.omittedEvents} additional events omitted',
+                          uiText(
+                            context,
+                            '${data.omittedEvents} additional events omitted',
+                          ),
                         ),
                       ),
                   ],

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/ui_localized_text.dart';
+
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
@@ -13,14 +15,21 @@ Future<bool> showConfirmDialog(
     builder: (context) {
       return AlertDialog(
         scrollable: true,
-        title: Text(title),
-        content: Text(message),
+        title: Text(uiText(context, title)),
+        content: Text(uiText(context, message)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(cancelLabel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(uiText(context, cancelLabel)),
+          ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: dangerous ? FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error) : null,
-            child: Text(confirmLabel),
+            style: dangerous
+                ? FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                  )
+                : null,
+            child: Text(uiText(context, confirmLabel)),
           ),
         ],
       );

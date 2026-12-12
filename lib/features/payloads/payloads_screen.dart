@@ -1,4 +1,8 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:convert';
+
+import '../../l10n/app_localizations.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,12 +33,12 @@ class PayloadsUiState {
   final bool selectionMode;
   final Set<String> selectedIds;
 
-  factory PayloadsUiState.initial() => const PayloadsUiState(
-        selectedTag: null,
-        searchQuery: '',
-        selectionMode: false,
-        selectedIds: <String>{},
-      );
+  factory PayloadsUiState.initial() => PayloadsUiState(
+    selectedTag: null,
+    searchQuery: '',
+    selectionMode: false,
+    selectedIds: <String>{},
+  );
 
   PayloadsUiState copyWith({
     String? selectedTag,
@@ -53,7 +57,9 @@ class PayloadsUiState {
 }
 
 final payloadsUiProvider =
-    NotifierProvider<PayloadsUiController, PayloadsUiState>(PayloadsUiController.new);
+    NotifierProvider<PayloadsUiController, PayloadsUiState>(
+      PayloadsUiController.new,
+    );
 
 class PayloadsUiController extends Notifier<PayloadsUiState> {
   @override
@@ -68,10 +74,7 @@ class PayloadsUiController extends Notifier<PayloadsUiState> {
   }
 
   void clearFilters() {
-    state = state.copyWith(
-      clearSelectedTag: true,
-      searchQuery: '',
-    );
+    state = state.copyWith(clearSelectedTag: true, searchQuery: '');
   }
 
   void enterSelectionMode({String? selectId}) {
@@ -130,56 +133,71 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
       return out;
     }
 
-    final canRunNow = hid.rootAvailable && hid.hidSupported && hid.sessionArmed && !exec.isRunning;
+    final canRunNow =
+        hid.rootAvailable &&
+        hid.hidSupported &&
+        hid.sessionArmed &&
+        !exec.isRunning;
 
-    final itemsCount = async.maybeWhen(data: (items) => items.length, orElse: () => 0);
+    final itemsCount = async.maybeWhen(
+      data: (items) => items.length,
+      orElse: () => 0,
+    );
     final hasItems = itemsCount > 0;
 
     return Scaffold(
       appBar: AppBar(
         title: ui.selectionMode
-            ? Text('${ui.selectedIds.length} selected')
-            : const Text('Payloads'),
+            ? Text(uiText(context, '${ui.selectedIds.length} selected'))
+            : Text(AppLocalizations.of(context)!.payloads),
         leading: ui.selectionMode
             ? IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => ref.read(payloadsUiProvider.notifier).exitSelectionMode(),
+                icon: Icon(Icons.close),
+                onPressed: () =>
+                    ref.read(payloadsUiProvider.notifier).exitSelectionMode(),
               )
             : null,
         actions: ui.selectionMode
             ? [
                 IconButton(
-                  icon: const Icon(Icons.play_arrow),
-                  tooltip: canRunNow ? 'Run first selected' : 'Arm session to run',
+                  icon: Icon(Icons.play_arrow),
+                  tooltip: uiText(
+                    context,
+                    canRunNow ? 'Run first selected' : 'Arm session to run',
+                  ),
                   onPressed: (!canRunNow || ui.selectedIds.isEmpty)
                       ? null
                       : () {
-                          final items = async.value ?? const <Payload>[];
+                          final items = async.value ?? <Payload>[];
                           final id = ui.selectedIds.first;
-                          final p = items.where((e) => e.id == id).cast<Payload?>().firstWhere(
-                                (e) => e != null,
-                                orElse: () => null,
-                              );
+                          final p = items
+                              .where((e) => e.id == id)
+                              .cast<Payload?>()
+                              .firstWhere((e) => e != null, orElse: () => null);
                           if (p == null) return;
-                          ref.read(executionControllerProvider.notifier).runPayload(p, defaultParams(p));
+                          ref
+                              .read(executionControllerProvider.notifier)
+                              .runPayload(p, defaultParams(p));
                         },
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete),
-                  tooltip: 'Delete selected',
-                  onPressed: ui.selectedIds.isEmpty ? null : () => _deleteSelected(context),
+                  icon: Icon(Icons.delete),
+                  tooltip: uiText(context, 'Delete selected'),
+                  onPressed: ui.selectedIds.isEmpty
+                      ? null
+                      : () => _deleteSelected(context),
                 ),
               ]
             : [
                 IconButton(
-                  tooltip: 'Search',
+                  tooltip: AppLocalizations.of(context)!.search,
                   onPressed: () => _showSearchSheet(context),
-                  icon: const Icon(Icons.search),
+                  icon: Icon(Icons.search),
                 ),
                 IconButton(
-                  tooltip: 'Payload store',
-                  onPressed: () => context.go(const PayloadsStoreRoute().location),
-                  icon: const Icon(Icons.cloud_download),
+                  tooltip: uiText(context, 'Payload store'),
+                  onPressed: () => context.go(PayloadsStoreRoute().location),
+                  icon: Icon(Icons.cloud_download),
                 ),
                 PopupMenuButton<String>(
                   onSelected: (v) async {
@@ -188,34 +206,52 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
                     } else if (v == 'import') {
                       await _importFromClipboard(context);
                     } else if (v == 'manage_store') {
-                      if (context.mounted) context.go(const PayloadsManageSourcesRoute().location);
+                      if (context.mounted)
+                        context.go(PayloadsManageSourcesRoute().location);
                     } else if (v == 'select') {
-                      ref.read(payloadsUiProvider.notifier).enterSelectionMode();
+                      ref
+                          .read(payloadsUiProvider.notifier)
+                          .enterSelectionMode();
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'export_all', child: Text('Export all')),
-                    PopupMenuItem(value: 'import', child: Text('Import from clipboard')),
-                    PopupMenuItem(value: 'manage_store', child: Text('Manage Sources')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'export_all',
+                      child: Text(uiText(context, 'Export all')),
+                    ),
+                    PopupMenuItem(
+                      value: 'import',
+                      child: Text(uiText(context, 'Import from clipboard')),
+                    ),
+                    PopupMenuItem(
+                      value: 'manage_store',
+                      child: Text(uiText(context, 'Manage Sources')),
+                    ),
                     PopupMenuDivider(),
-                    PopupMenuItem(value: 'select', child: Text('Select multiple')),
+                    PopupMenuItem(
+                      value: 'select',
+                      child: Text(uiText(context, 'Select multiple')),
+                    ),
                   ],
                 ),
               ],
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: 16),
-                Text('Failed to load payloads', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Text('$e', textAlign: TextAlign.center),
+                Icon(Icons.error_outline, size: 48),
+                SizedBox(height: 16),
+                Text(
+                  uiText(context, 'Failed to load payloads'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                SizedBox(height: 8),
+                Text(uiText(context, '$e'), textAlign: TextAlign.center),
               ],
             ),
           ),
@@ -223,38 +259,45 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
         data: (items) {
           if (items.isEmpty) {
             return _EmptyStateWizard(
-              onCreateTap: () => context.go('${const PayloadsRoute().location}/new'),
+              onCreateTap: () => context.go('${PayloadsRoute().location}/new'),
               onImportTap: () => _importFromClipboard(context),
-              onOpenStoreTap: () => context.go(const PayloadsStoreRoute().location),
+              onOpenStoreTap: () => context.go(PayloadsStoreRoute().location),
             );
           }
 
           final allTags = _extractAllTags(items);
-          final filtered = _filterPayloads(items, ui.selectedTag, ui.searchQuery);
+          final filtered = _filterPayloads(
+            items,
+            ui.selectedTag,
+            ui.searchQuery,
+          );
 
           return Column(
             children: [
-              if (allTags.isNotEmpty) _TagFilterBar(tags: allTags, selectedTag: ui.selectedTag),
+              if (allTags.isNotEmpty)
+                _TagFilterBar(tags: allTags, selectedTag: ui.selectedTag),
               if (ui.searchQuery.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   child: Row(
                     children: [
-                      const Icon(Icons.search, size: 18),
-                      const SizedBox(width: 8),
+                      Icon(Icons.search, size: 18),
+                      SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Searching: "${ui.searchQuery}"',
+                          uiText(context, 'Searching: "${ui.searchQuery}"'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
+                          style: TextStyle(fontSize: 13),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, size: 18),
+                        icon: Icon(Icons.close, size: 18),
                         onPressed: () {
-                          ref.read(payloadsUiProvider.notifier).setSearchQuery('');
+                          ref
+                              .read(payloadsUiProvider.notifier)
+                              .setSearchQuery('');
                           _searchCtrl.clear();
                         },
                       ),
@@ -274,17 +317,23 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
                     : RefreshIndicator(
                         onRefresh: () async {
                           ref.invalidate(payloadsControllerProvider);
-                          await Future.delayed(const Duration(milliseconds: 500));
+                          await Future.delayed(Duration(milliseconds: 500));
                         },
                         child: ListView.builder(
-                          padding: EdgeInsets.only(top: 8, bottom: ui.selectionMode ? 8 : 88),
+                          padding: EdgeInsets.only(
+                            top: 8,
+                            bottom: ui.selectionMode ? 8 : 88,
+                          ),
                           itemCount: filtered.length,
                           itemBuilder: (context, i) {
                             final p = filtered[i];
                             final isSelected = ui.selectedIds.contains(p.id);
 
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
                               child: _PayloadCard(
                                 payload: p,
                                 isSelected: isSelected,
@@ -292,24 +341,37 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
                                 canRun: canRunNow,
                                 onTap: () {
                                   if (ui.selectionMode) {
-                                    ref.read(payloadsUiProvider.notifier).toggleSelection(p.id);
+                                    ref
+                                        .read(payloadsUiProvider.notifier)
+                                        .toggleSelection(p.id);
                                   } else {
-                                    context.go('${const PayloadsRoute().location}/${p.id}/edit');
+                                    context.go(
+                                      '${PayloadsRoute().location}/${p.id}/edit',
+                                    );
                                   }
                                 },
                                 onLongPress: () {
                                   if (!ui.selectionMode) {
-                                    ref.read(payloadsUiProvider.notifier).enterSelectionMode(selectId: p.id);
+                                    ref
+                                        .read(payloadsUiProvider.notifier)
+                                        .enterSelectionMode(selectId: p.id);
                                   }
                                 },
                                 onRun: canRunNow
                                     ? () {
-                                        ref.read(executionControllerProvider.notifier).runPayload(p, defaultParams(p));
+                                        ref
+                                            .read(
+                                              executionControllerProvider
+                                                  .notifier,
+                                            )
+                                            .runPayload(p, defaultParams(p));
                                       }
                                     : null,
                                 onDuplicate: () => _duplicate(p.id),
                                 onExport: () => _exportOne(context, p),
-                                onDelete: p.isBuiltin ? null : () => _delete(context, p),
+                                onDelete: p.isBuiltin
+                                    ? null
+                                    : () => _delete(context, p),
                               ),
                             );
                           },
@@ -323,9 +385,9 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
       floatingActionButton: ui.selectionMode || !hasItems
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => context.go('${const PayloadsRoute().location}/new'),
-              icon: const Icon(Icons.add),
-              label: const Text('New Payload'),
+              onPressed: () => context.go('${PayloadsRoute().location}/new'),
+              icon: Icon(Icons.add),
+              label: Text(AppLocalizations.of(context)!.newPayload),
             ),
     );
   }
@@ -339,7 +401,11 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
     return sorted;
   }
 
-  List<Payload> _filterPayloads(List<Payload> items, String? tag, String query) {
+  List<Payload> _filterPayloads(
+    List<Payload> items,
+    String? tag,
+    String query,
+  ) {
     var filtered = items;
     if (tag != null) {
       filtered = filtered.where((p) => p.tags.contains(tag)).toList();
@@ -347,7 +413,8 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
     if (query.isNotEmpty) {
       final lower = query.toLowerCase();
       filtered = filtered.where((p) {
-        final hay = '${p.name} ${p.description} ${p.tags.join(' ')} ${p.script}'.toLowerCase();
+        final hay = '${p.name} ${p.description} ${p.tags.join(' ')} ${p.script}'
+            .toLowerCase();
         return hay.contains(lower);
       }).toList();
     }
@@ -358,7 +425,7 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
     await ref.read(payloadsControllerProvider.notifier).duplicate(id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Payload duplicated')),
+        SnackBar(content: Text(uiText(context, 'Payload duplicated'))),
       );
     }
   }
@@ -366,9 +433,12 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
   Future<void> _delete(BuildContext context, Payload payload) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Delete payload',
-      message: 'Delete "${payload.name}"? This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: uiText(context, 'Delete payload'),
+      message: uiText(
+        context,
+        'Delete "${payload.name}"? This cannot be undone.',
+      ),
+      confirmLabel: uiText(context, 'Delete'),
       dangerous: true,
     );
     if (!ok) return;
@@ -379,9 +449,12 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
     final ids = ref.read(payloadsUiProvider).selectedIds;
     final ok = await showConfirmDialog(
       context,
-      title: 'Delete payloads',
-      message: 'Delete ${ids.length} payload(s)? This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: uiText(context, 'Delete payloads'),
+      message: uiText(
+        context,
+        'Delete ${ids.length} payload(s)? This cannot be undone.',
+      ),
+      confirmLabel: uiText(context, 'Delete'),
       dangerous: true,
     );
     if (!ok) return;
@@ -393,7 +466,10 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
 
   Future<void> _exportOne(BuildContext context, Payload payload) async {
     final data = payload.exportJson();
-    await Share.share(data, subject: 'TapDucky payload: ${payload.name}');
+    await Share.share(
+      data,
+      subject: uiText(context, 'TapDucky payload: ${payload.name}'),
+    );
   }
 
   Future<void> _exportAll(BuildContext context, List<Payload> payloads) async {
@@ -404,18 +480,18 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
       'exportedAt': DateTime.now().toIso8601String(),
       'items': payloads.map((e) => e.toJson()).toList(),
     };
-    final data = const JsonEncoder.withIndent(' ').convert(pack);
-    await Share.share(data, subject: 'TapDucky payload pack');
+    final data = JsonEncoder.withIndent(' ').convert(pack);
+    await Share.share(data, subject: uiText(context, 'TapDucky payload pack'));
   }
 
   Future<void> _importFromClipboard(BuildContext context) async {
     final res = await showConfigurationPage<String>(
       context,
-      (_) => const TextConfigurationPage(
-        title: 'Import payloads',
-        fieldLabel: 'Payload or pack JSON',
-        hint: 'Paste JSON here',
-        actionLabel: 'Import',
+      (_) => TextConfigurationPage(
+        title: uiText(context, 'Import payloads'),
+        fieldLabel: uiText(context, 'Payload or pack JSON'),
+        hint: uiText(context, 'Paste JSON here'),
+        actionLabel: uiText(context, 'Import'),
       ),
     );
     if (!context.mounted) return;
@@ -427,28 +503,35 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
 
       if (decoded is Map && decoded['items'] is List) {
         for (final it in (decoded['items'] as List)) {
-          if (it is Map) incoming.add(Payload.fromJson(it.cast<String, dynamic>()));
+          if (it is Map)
+            incoming.add(Payload.fromJson(it.cast<String, dynamic>()));
         }
       } else if (decoded is Map) {
         incoming.add(Payload.fromJson(decoded.cast<String, dynamic>()));
       } else if (decoded is List) {
         for (final it in decoded) {
-          if (it is Map) incoming.add(Payload.fromJson(it.cast<String, dynamic>()));
+          if (it is Map)
+            incoming.add(Payload.fromJson(it.cast<String, dynamic>()));
         }
       }
 
-      if (incoming.isEmpty) throw const FormatException('No payloads found in input.');
+      if (incoming.isEmpty)
+        throw FormatException(uiText(context, 'No payloads found in input.'));
       await ref.read(payloadsControllerProvider.notifier).importMany(incoming);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Imported ${incoming.length} payload(s).')),
+          SnackBar(
+            content: Text(
+              uiText(context, 'Imported ${incoming.length} payload(s).'),
+            ),
+          ),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Import failed: $e')),
+        SnackBar(content: Text(uiText(context, 'Import failed: $e'))),
       );
     }
   }
@@ -457,9 +540,9 @@ class _PayloadsScreenState extends ConsumerState<PayloadsScreen> {
     final query = await showConfigurationPage<String>(
       context,
       (_) => TextConfigurationPage(
-        title: 'Search payloads',
-        fieldLabel: 'Name, tag, or script text',
-        actionLabel: 'Search',
+        title: uiText(context, 'Search payloads'),
+        fieldLabel: uiText(context, 'Name, tag, or script text'),
+        actionLabel: uiText(context, 'Search'),
         initialValue: _searchCtrl.text,
         multiline: false,
       ),
@@ -480,18 +563,19 @@ class _TagFilterBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       height: MediaQuery.textScalerOf(context).scale(14) + 42,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: 8),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16),
         itemCount: tags.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => SizedBox(width: 8),
         itemBuilder: (context, i) {
           if (i == 0) {
             return FilterChip(
-              label: const Text('All'),
+              label: Text(AppLocalizations.of(context)!.all),
               selected: selectedTag == null,
-              onSelected: (_) => ref.read(payloadsUiProvider.notifier).setTag(null),
+              onSelected: (_) =>
+                  ref.read(payloadsUiProvider.notifier).setTag(null),
             );
           }
           final tag = tags[i - 1];
@@ -500,11 +584,12 @@ class _TagFilterBar extends ConsumerWidget {
             excludeFromSemantics: true,
             child: FilterChip(
               label: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 180),
+                constraints: BoxConstraints(maxWidth: 180),
                 child: Text(tag, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               selected: selectedTag == tag,
-              onSelected: (_) => ref.read(payloadsUiProvider.notifier).setTag(tag),
+              onSelected: (_) =>
+                  ref.read(payloadsUiProvider.notifier).setTag(tag),
             ),
           );
         },
@@ -560,30 +645,34 @@ class _PayloadCardState extends State<_PayloadCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               child: Row(
                 children: [
                   if (widget.selectionMode)
                     Padding(
-                      padding: const EdgeInsets.only(right: 12),
+                      padding: EdgeInsets.only(right: 12),
                       child: Checkbox(
                         value: widget.isSelected,
                         onChanged: (_) => widget.onTap(),
                       ),
                     ),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: widget.payload.isBuiltin ? cs.tertiaryContainer : cs.primaryContainer,
+                      color: widget.payload.isBuiltin
+                          ? cs.tertiaryContainer
+                          : cs.primaryContainer,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       widget.payload.isBuiltin ? Icons.lock : Icons.code,
-                      color: widget.payload.isBuiltin ? cs.onTertiaryContainer : cs.onPrimaryContainer,
+                      color: widget.payload.isBuiltin
+                          ? cs.onTertiaryContainer
+                          : cs.onPrimaryContainer,
                       size: 24,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,7 +688,7 @@ class _PayloadCardState extends State<_PayloadCard> {
                           ),
                         ),
                         if (widget.payload.description.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             widget.payload.description,
                             style: TextStyle(
@@ -614,11 +703,16 @@ class _PayloadCardState extends State<_PayloadCard> {
                     ),
                   ),
                   if (!widget.selectionMode) ...[
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     IconButton(
-                      icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
+                      icon: Icon(
+                        _expanded ? Icons.expand_less : Icons.expand_more,
+                      ),
                       onPressed: () => setState(() => _expanded = !_expanded),
-                      tooltip: _expanded ? 'Collapse' : 'Expand preview',
+                      tooltip: uiText(
+                        context,
+                        _expanded ? 'Collapse' : 'Expand preview',
+                      ),
                     ),
                   ],
                 ],
@@ -626,13 +720,16 @@ class _PayloadCardState extends State<_PayloadCard> {
             ),
             if (widget.payload.tags.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Wrap(
                   spacing: 6,
                   runSpacing: 4,
                   children: widget.payload.tags.map((tag) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: cs.secondaryContainer,
                         borderRadius: BorderRadius.circular(12),
@@ -651,8 +748,8 @@ class _PayloadCardState extends State<_PayloadCard> {
               ),
             if (_expanded)
               Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                padding: const EdgeInsets.all(12),
+                margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8),
@@ -663,10 +760,10 @@ class _PayloadCardState extends State<_PayloadCard> {
                     Row(
                       children: [
                         Icon(Icons.code, size: 14, color: cs.onSurfaceVariant),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'Script Preview',
+                            uiText(context, 'Script Preview'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -676,9 +773,9 @@ class _PayloadCardState extends State<_PayloadCard> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     if (widget.payload.script.trim().isEmpty)
-                      const Text('Empty script')
+                      Text(uiText(context, 'Empty script'))
                     else
                       DuckyScriptText(
                         widget.payload.script.split('\n').take(10).join('\n'),
@@ -690,28 +787,37 @@ class _PayloadCardState extends State<_PayloadCard> {
               ),
             if (!widget.selectionMode)
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Row(
                   children: [
                     Expanded(
                       child: FilledButton.tonalIcon(
                         onPressed: widget.onRun,
-                        icon: const Icon(Icons.play_arrow, size: 18),
-                        label: const Text('Run'),
+                        icon: Icon(Icons.play_arrow, size: 18),
+                        label: Text(AppLocalizations.of(context)!.run),
                         style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: EdgeInsets.symmetric(vertical: 10),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     PopupMenuButton<VoidCallback>(
-                      tooltip: 'Payload actions',
+                      tooltip: uiText(context, 'Payload actions'),
                       onSelected: (action) => action(),
                       itemBuilder: (_) => [
-                        PopupMenuItem(value: widget.onDuplicate, child: const Text('Duplicate')),
-                        PopupMenuItem(value: widget.onExport, child: const Text('Export')),
+                        PopupMenuItem(
+                          value: widget.onDuplicate,
+                          child: Text(uiText(context, 'Duplicate')),
+                        ),
+                        PopupMenuItem(
+                          value: widget.onExport,
+                          child: Text(uiText(context, 'Export')),
+                        ),
                         if (widget.onDelete case final delete?)
-                          PopupMenuItem(value: delete, child: const Text('Delete')),
+                          PopupMenuItem(
+                            value: delete,
+                            child: Text(uiText(context, 'Delete')),
+                          ),
                       ],
                     ),
                   ],
@@ -739,50 +845,49 @@ class _EmptyStateWizard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'No payloads yet',
+              uiText(context, 'No payloads yet'),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: onCreateTap,
-                icon: const Icon(Icons.add),
-                label: const Text('Create Payload'),
+                icon: Icon(Icons.add),
+                label: Text(uiText(context, 'Create Payload')),
                 style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: onImportTap,
-                icon: const Icon(Icons.download),
-                label: const Text('Import from Clipboard'),
+                icon: Icon(Icons.download),
+                label: Text(uiText(context, 'Import from Clipboard')),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: onOpenStoreTap,
-                icon: const Icon(Icons.cloud_download),
-                label: const Text('Browse GitHub Store'),
+                icon: Icon(Icons.cloud_download),
+                label: Text(uiText(context, 'Browse GitHub Store')),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
             ),
@@ -810,33 +915,32 @@ class _EmptyFilterResult extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.search_off, size: 64, color: cs.onSurfaceVariant),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Text(
-              'No payloads found',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              uiText(context, 'No payloads found'),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               query.isNotEmpty
-                  ? 'No results for "$query"'
+                  ? uiText(context, 'No results for "$query"')
                   : tag != null
-                      ? 'No payloads with tag "$tag"'
-                      : 'Try adjusting your filters',
+                  ? uiText(context, 'No payloads with tag "$tag"')
+                  : uiText(context, 'Try adjusting your filters'),
               style: TextStyle(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             FilledButton.icon(
               onPressed: onClear,
-              icon: const Icon(Icons.clear_all),
-              label: const Text('Clear Filters'),
+              icon: Icon(Icons.clear_all),
+              label: Text(AppLocalizations.of(context)!.clearFilters),
             ),
           ],
         ),
@@ -872,11 +976,11 @@ class _SpeedDialFAB extends StatelessWidget {
               controller.reverse();
               onExportAllTap();
             },
-            tooltip: 'Export all',
-            child: const Icon(Icons.ios_share),
+            tooltip: uiText(context, 'Export all'),
+            child: Icon(Icons.ios_share),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         ScaleTransition(
           scale: CurvedAnimation(parent: controller, curve: Curves.easeOut),
           child: FloatingActionButton.small(
@@ -885,11 +989,11 @@ class _SpeedDialFAB extends StatelessWidget {
               controller.reverse();
               onImportTap();
             },
-            tooltip: 'Import',
-            child: const Icon(Icons.download),
+            tooltip: AppLocalizations.of(context)!.importAction,
+            child: Icon(Icons.download),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         FloatingActionButton.extended(
           heroTag: 'fab_main',
           onPressed: () {
@@ -903,7 +1007,7 @@ class _SpeedDialFAB extends StatelessWidget {
             icon: AnimatedIcons.menu_close,
             progress: controller,
           ),
-          label: const Text('New'),
+          label: Text(AppLocalizations.of(context)!.newItem),
         ),
       ],
     );

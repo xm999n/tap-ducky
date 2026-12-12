@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -18,26 +20,34 @@ class LogDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Log entry'),
+        title: Text(uiText(context, 'Log entry')),
         actions: [
           IconButton(
-            tooltip: 'Share',
+            tooltip: uiText(context, 'Share'),
             onPressed: () async {
-              final e = async.value?.firstWhere((x) => x.id == logId, orElse: () => null as dynamic);
+              final e = async.value?.firstWhere(
+                (x) => x.id == logId,
+                orElse: () => null as dynamic,
+              );
               if (e == null) return;
-              final text = const JsonEncoder.withIndent('  ').convert(e.toJson());
-              await Share.share(text, subject: 'TapDucky log entry');
+              final text = JsonEncoder.withIndent('  ').convert(e.toJson());
+              await Share.share(
+                text,
+                subject: uiText(context, 'TapDucky log entry'),
+              );
             },
-            icon: const Icon(Icons.ios_share),
+            icon: Icon(Icons.ios_share),
           ),
         ],
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('Failed to load logs: $e')),
+        loading: () => Center(child: CircularProgressIndicator()),
+        error: (e, st) =>
+            Center(child: Text(uiText(context, 'Failed to load logs: $e'))),
         data: (items) {
           final entry = _byId(items, logId);
-          if (entry == null) return const Center(child: Text('Log entry not found.'));
+          if (entry == null)
+            return Center(child: Text(uiText(context, 'Log entry not found.')));
           return _Body(entry: entry);
         },
       ),
@@ -59,60 +69,83 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final meta = entry.meta ?? const <String, String>{};
+    final meta = entry.meta ?? <String, String>{};
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(_iconFor(entry.level, entry.success), color: entry.success ? cs.primary : cs.error),
-                    const SizedBox(width: 10),
+                    Icon(
+                      _iconFor(entry.level, entry.success),
+                      color: entry.success ? cs.primary : cs.error,
+                    ),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         entry.level.toUpperCase(),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(entry.timestamp.toLocal().toString()),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Text(entry.message, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 10),
-                Text('Payload: ${entry.payloadName ?? 'n/a'}', style: TextStyle(color: cs.onSurfaceVariant)),
+                SizedBox(height: 12),
+                Text(
+                  entry.message,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  uiText(context, 'Payload: ${entry.payloadName ?? 'n/a'}'),
+                  style: TextStyle(color: cs.onSurfaceVariant),
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Metadata', style: TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
+                Text(
+                  uiText(context, 'Metadata'),
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                SizedBox(height: 8),
                 if (meta.isEmpty)
-                  Text('No metadata', style: TextStyle(color: cs.onSurfaceVariant))
+                  Text(
+                    uiText(context, 'No metadata'),
+                    style: TextStyle(color: cs.onSurfaceVariant),
+                  )
                 else
-                  ...meta.entries.map((e) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(width: 140, child: Text(e.key, style: const TextStyle(fontWeight: FontWeight.w600))),
-                            Expanded(child: Text(e.value)),
-                          ],
-                        ),
-                      )),
+                  ...meta.entries.map(
+                    (e) => Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 140,
+                            child: Text(
+                              e.key,
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          Expanded(child: Text(e.value)),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

@@ -1,3 +1,5 @@
+import '../l10n/ui_localized_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +11,7 @@ enum GadgetProfileType {
   bluetooth('Bluetooth', Icons.bluetooth),
   usb('USB', Icons.usb);
 
-  const GadgetProfileType(this.label, this.icon);
+  GadgetProfileType(this.label, this.icon);
 
   final String label;
   final IconData icon;
@@ -71,7 +73,7 @@ Future<GadgetProfileType?> showArmProfileSheet(
     useRootNavigator: true,
     useSafeArea: true,
     showDragHandle: true,
-    constraints: const BoxConstraints(maxWidth: 640),
+    constraints: BoxConstraints(maxWidth: 640),
     builder: (context) => _ArmProfileSheet(initialSelection: initialSelection),
   );
 }
@@ -95,7 +97,7 @@ class _ArmProfileSheetState extends State<_ArmProfileSheet> {
 
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      minimum: EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: SizedBox(
         width: double.infinity,
         child: Column(
@@ -108,19 +110,19 @@ class _ArmProfileSheetState extends State<_ArmProfileSheet> {
                   child: Semantics(
                     header: true,
                     child: Text(
-                      'Arm session',
+                      uiText(context, 'Arm session'),
                       style: theme.textTheme.headlineSmall,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: uiText(context, 'Close'),
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: Icon(Icons.close),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Flexible(
               child: SingleChildScrollView(
                 child: RadioGroup<GadgetProfileType>(
@@ -132,7 +134,7 @@ class _ArmProfileSheetState extends State<_ArmProfileSheet> {
                     children: [
                       for (final type in GadgetProfileType.values)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: EdgeInsets.only(bottom: 8),
                           child: Material(
                             color: type == _selected
                                 ? colors.primaryContainer
@@ -147,7 +149,7 @@ class _ArmProfileSheetState extends State<_ArmProfileSheet> {
                               selected: type == _selected,
                               activeColor: colors.onPrimaryContainer,
                               minTileHeight: 72,
-                              contentPadding: const EdgeInsets.symmetric(
+                              contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 10,
                               ),
@@ -159,12 +161,12 @@ class _ArmProfileSheetState extends State<_ArmProfileSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             FilledButton.icon(
               onPressed: () => Navigator.pop(context, _selected),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-              icon: const Icon(Icons.lock_open),
-              label: const Text('Arm'),
+              style: FilledButton.styleFrom(minimumSize: Size(0, 52)),
+              icon: Icon(Icons.lock_open),
+              label: Text(uiText(context, 'Arm')),
             ),
           ],
         ),

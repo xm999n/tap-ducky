@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +38,7 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
       _results = null;
     });
     if (query.length < 2) return;
-    _debounce = Timer(const Duration(milliseconds: 250), () {
+    _debounce = Timer(Duration(milliseconds: 250), () {
       if (!mounted) return;
       setState(() {
         _results = ref
@@ -69,7 +71,9 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not apply the identity.')),
+          SnackBar(
+            content: Text(uiText(context, 'Could not apply the identity.')),
+          ),
         );
     }
   }
@@ -89,7 +93,9 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not reset the identity.')),
+          SnackBar(
+            content: Text(uiText(context, 'Could not reset the identity.')),
+          ),
         );
     }
   }
@@ -130,10 +136,12 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
     final defaults = AdvancedSettings.defaults();
     final selected = _isDefault(settings) && settings.defaultProduct.isEmpty;
     return ListTile(
-      leading: const Icon(Icons.usb),
-      title: const Text('TapDucky default'),
-      subtitle: Text('${defaults.defaultVid}:${defaults.defaultPid}'),
-      trailing: selected ? const Icon(Icons.check) : null,
+      leading: Icon(Icons.usb),
+      title: Text(uiText(context, 'TapDucky default')),
+      subtitle: Text(
+        uiText(context, '${defaults.defaultVid}:${defaults.defaultPid}'),
+      ),
+      trailing: selected ? Icon(Icons.check) : null,
       onTap: selected ? null : _reset,
     );
   }
@@ -147,10 +155,10 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const CloseButton(),
-        title: const Text('USB identity'),
+        leading: CloseButton(),
+        title: Text(uiText(context, 'USB identity')),
         bottom: _applying
-            ? const PreferredSize(
+            ? PreferredSize(
                 preferredSize: Size.fromHeight(2),
                 child: LinearProgressIndicator(minHeight: 2),
               )
@@ -161,19 +169,19 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: TextField(
                 controller: _controller,
                 onChanged: _search,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  labelText: 'Search products or VID:PID',
-                  prefixIcon: const Icon(Icons.search),
+                  labelText: uiText(context, 'Search products or VID:PID'),
+                  prefixIcon: Icon(Icons.search),
                   suffixIcon: _controller.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.clear),
+                          tooltip: uiText(context, 'Clear search'),
+                          icon: Icon(Icons.clear),
                           onPressed: () {
                             _controller.clear();
                             _search('');
@@ -195,29 +203,31 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
                       future: _results,
                       builder: (context, snapshot) {
                         if (snapshot.connectionState != ConnectionState.done) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
+                          return Center(child: CircularProgressIndicator());
                         }
                         if (snapshot.hasError) {
                           return Center(
                             child: TextButton(
                               onPressed: () => _search(_query),
-                              child: const Text('Search failed. Try again'),
+                              child: Text(
+                                uiText(context, 'Search failed. Try again'),
+                              ),
                             ),
                           );
                         }
                         final products = snapshot.requireData;
                         if (products.isEmpty) {
-                          return const Center(
-                            child: Text('No matching products.'),
+                          return Center(
+                            child: Text(
+                              uiText(context, 'No matching products.'),
+                            ),
                           );
                         }
                         return ListView.separated(
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           itemCount: products.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          separatorBuilder: (_, _) => Divider(height: 1),
                           itemBuilder: (context, index) {
                             final product = products[index];
                             final selected =
@@ -238,9 +248,7 @@ class _UsbIdentityScreenState extends ConsumerState<UsbIdentityScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              trailing: selected
-                                  ? const Icon(Icons.check)
-                                  : null,
+                              trailing: selected ? Icon(Icons.check) : null,
                               onTap: () => _apply(product),
                             );
                           },

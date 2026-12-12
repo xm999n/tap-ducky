@@ -1,3 +1,5 @@
+import '../../l10n/ui_localized_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,17 +25,20 @@ class AdvancedSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Advanced settings'),
+        title: Text(uiText(context, 'Advanced settings')),
         actions: [
           IconButton(
-            tooltip: 'Reset',
+            tooltip: uiText(context, 'Reset'),
             onPressed: async.hasValue
                 ? () async {
                     final ok = await showConfirmDialog(
                       context,
-                      title: 'Reset advanced settings',
-                      message: 'Reset keyboard layout, USB identity, presets, and hotkeys?',
-                      confirmLabel: 'Reset',
+                      title: uiText(context, 'Reset advanced settings'),
+                      message: uiText(
+                        context,
+                        'Reset keyboard layout, USB identity, presets, and hotkeys?',
+                      ),
+                      confirmLabel: uiText(context, 'Reset'),
                       dangerous: true,
                     );
                     if (!ok || !context.mounted) return;
@@ -45,14 +50,15 @@ class AdvancedSettingsScreen extends ConsumerWidget {
                     );
                   }
                 : null,
-            icon: const Icon(Icons.restart_alt),
+            icon: Icon(Icons.restart_alt),
           ),
         ],
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) =>
-            Center(child: Text('Failed to load advanced settings: $e')),
+        loading: () => Center(child: CircularProgressIndicator()),
+        error: (e, st) => Center(
+          child: Text(uiText(context, 'Failed to load advanced settings: $e')),
+        ),
         data: (s) => _Body(settings: s),
       ),
     );
@@ -90,7 +96,7 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
     }
   }
 
-  static const Map<String, String> _hotkeyTitles = <String, String>{
+  static Map<String, String> _hotkeyTitles = <String, String>{
     'arm_toggle': 'Arm / Disarm session (last used)',
     'arm_toggle_usb': 'Arm / Disarm USB session',
     'arm_toggle_ble': 'Arm / Disarm Bluetooth session',
@@ -98,52 +104,47 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
     'execute_recent': 'Execute most recent',
     'execute_selected': 'Execute selected payload',
   };
-  static const List<String> _dialCodes = <String>[
-    '38250',
-    '38251',
-    '38252',
-    '38253',
-  ];
+  static List<String> _dialCodes = <String>['38250', '38251', '38252', '38253'];
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final hotkeys = widget.settings.hotkeys;
     final appSettingsAsync = ref.watch(appSettingsControllerProvider);
-    final payloads =
-        ref.watch(payloadsControllerProvider).value ?? const <Payload>[];
+    final payloads = ref.watch(payloadsControllerProvider).value ?? <Payload>[];
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: 24),
       children: [
-        const SectionHeader(title: 'Presets & shortcuts'),
+        SectionHeader(title: uiText(context, 'Presets & shortcuts')),
         ExpansionTile(
-          key: const PageStorageKey('advanced-command-presets'),
-          leading: const Icon(Icons.terminal),
-          title: const Text('Command presets'),
+          key: PageStorageKey('advanced-command-presets'),
+          leading: Icon(Icons.terminal),
+          title: Text(uiText(context, 'Command presets')),
           children: [
             for (final (index, preset)
                 in widget.settings.commandPresets.indexed)
               _PresetTile(index: index, preset: preset),
             ListTile(
-              leading: const Icon(Icons.add),
-              title: const Text('Add preset'),
+              leading: Icon(Icons.add),
+              title: Text(uiText(context, 'Add preset')),
               onTap: () => _addPresetDialog(context, ref),
             ),
           ],
         ),
         ExpansionTile(
-          key: const PageStorageKey('advanced-dial-shortcuts'),
-          leading: const Icon(Icons.dialpad),
-          title: const Text('Dial shortcuts'),
+          key: PageStorageKey('advanced-dial-shortcuts'),
+          leading: Icon(Icons.dialpad),
+          title: Text(uiText(context, 'Dial shortcuts')),
           children: [
             appSettingsAsync.when(
-              loading: () => const Padding(
+              loading: () => Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (e, st) =>
-                  const ListTile(title: Text('Could not load dial shortcuts')),
+              error: (e, st) => ListTile(
+                title: Text(uiText(context, 'Could not load dial shortcuts')),
+              ),
               data: (settings) {
                 final bindings = _normalizeDialShortcuts(
                   settings.dialShortcuts,
@@ -158,9 +159,9 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
                             _updateDialShortcut(ref, bindings, next),
                       ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: Text(
-                        'Dial *#*#CODE#*#* in the phone app.',
+                        uiText(context, 'Dial *#*#CODE#*#* in the phone app.'),
                         style: TextStyle(color: cs.onSurfaceVariant),
                       ),
                     ),
@@ -171,9 +172,9 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
           ],
         ),
         ExpansionTile(
-          key: const PageStorageKey('advanced-hotkeys'),
-          leading: const Icon(Icons.keyboard_outlined),
-          title: const Text('Hotkeys'),
+          key: PageStorageKey('advanced-hotkeys'),
+          leading: Icon(Icons.keyboard_outlined),
+          title: Text(uiText(context, 'Hotkeys')),
           children: [
             for (final action in _hotkeyTitles.entries) ...[
               _HotkeyTile(
@@ -194,9 +195,9 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
           ],
         ),
         ExpansionTile(
-          key: const PageStorageKey('advanced-notification-triggers'),
-          leading: const Icon(Icons.notifications_active_outlined),
-          title: const Text('Notification triggers'),
+          key: PageStorageKey('advanced-notification-triggers'),
+          leading: Icon(Icons.notifications_active_outlined),
+          title: Text(uiText(context, 'Notification triggers')),
           onExpansionChanged: (open) {
             if (open) {
               setState(() => _notificationAccessEpoch++);
@@ -204,19 +205,29 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
           },
           children: [
             appSettingsAsync.when(
-              loading: () => const Padding(
+              loading: () => Padding(
                 padding: EdgeInsets.all(16),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (e, st) => const ListTile(
-                title: Text('Could not load notification trigger settings'),
+              error: (e, st) => ListTile(
+                title: Text(
+                  uiText(
+                    context,
+                    'Could not load notification trigger settings',
+                  ),
+                ),
               ),
               data: (settings) => Column(
                 children: [
                   SwitchListTile(
-                    title: const Text('Enable notification triggers'),
-                    subtitle: const Text(
-                      'Run a payload when a notification contains a trigger code',
+                    title: Text(
+                      uiText(context, 'Enable notification triggers'),
+                    ),
+                    subtitle: Text(
+                      uiText(
+                        context,
+                        'Run a payload when a notification contains a trigger code',
+                      ),
                     ),
                     value: settings.notificationTriggerEnabled,
                     onChanged: (value) => ref
@@ -224,17 +235,17 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
                         .setNotificationTriggerEnabled(value),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.usb),
-                    title: const Text('USB trigger code'),
+                    leading: Icon(Icons.usb),
+                    title: Text(uiText(context, 'USB trigger code')),
                     subtitle: Text(settings.notificationTriggerUsbCode),
-                    trailing: const Icon(Icons.edit),
+                    trailing: Icon(Icons.edit),
                     onTap: () => _editNotificationCode(ble: false),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.bluetooth),
-                    title: const Text('Bluetooth trigger code'),
+                    leading: Icon(Icons.bluetooth),
+                    title: Text(uiText(context, 'Bluetooth trigger code')),
                     subtitle: Text(settings.notificationTriggerBleCode),
-                    trailing: const Icon(Icons.edit),
+                    trailing: Icon(Icons.edit),
                     onTap: () => _editNotificationCode(ble: true),
                   ),
                   FutureBuilder<bool>(
@@ -249,16 +260,19 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
                           snapshot.connectionState == ConnectionState.waiting;
                       final allowed = snapshot.data ?? false;
                       return ListTile(
-                        leading: const Icon(Icons.notifications_outlined),
-                        title: const Text('Notification access'),
+                        leading: Icon(Icons.notifications_outlined),
+                        title: Text(uiText(context, 'Notification access')),
                         subtitle: Text(
                           checking
-                              ? 'Checking…'
+                              ? uiText(context, 'Checking…')
                               : (allowed
-                                    ? 'Allowed'
-                                    : 'Not allowed — tap to enable'),
+                                    ? uiText(context, 'Allowed')
+                                    : uiText(
+                                        context,
+                                        'Not allowed — tap to enable',
+                                      )),
                         ),
-                        trailing: const Icon(Icons.open_in_new),
+                        trailing: Icon(Icons.open_in_new),
                         onTap: () async {
                           await ref
                               .read(platformGadgetServiceProvider)
@@ -268,13 +282,16 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
                     },
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: Text(
-                      'Send "${settings.notificationTriggerUsbCode} <payload name>" '
-                      'to arm USB and run that payload, or '
-                      '"${settings.notificationTriggerBleCode} <payload name>" '
-                      'to arm Bluetooth and run it. Notification access is required. '
-                      'Any app that can post a notification can trigger a payload.',
+                      uiText(
+                        context,
+                        'Send "${settings.notificationTriggerUsbCode} <payload name>" '
+                        'to arm USB and run that payload, or '
+                        '"${settings.notificationTriggerBleCode} <payload name>" '
+                        'to arm Bluetooth and run it. Notification access is required. '
+                        'Any app that can post a notification can trigger a payload.',
+                      ),
                       style: TextStyle(
                         color: cs.onSurfaceVariant,
                         fontSize: 12,
@@ -293,8 +310,8 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
   Future<void> _addPresetDialog(BuildContext context, WidgetRef ref) async {
     final res = await showConfigurationPage<String>(
       context,
-      (_) => const TextConfigurationPage(
-        title: 'New preset',
+      (_) => TextConfigurationPage(
+        title: uiText(context, 'New preset'),
         fieldLabel: 'Command',
         highlightScript: true,
         actionLabel: 'Add',
@@ -317,7 +334,10 @@ class _BodyState extends ConsumerState<_Body> with WidgetsBindingObserver {
     final res = await showConfigurationPage<String>(
       context,
       (_) => TextConfigurationPage(
-        title: ble ? 'Bluetooth trigger code' : 'USB trigger code',
+        title: uiText(
+          context,
+          ble ? 'Bluetooth trigger code' : 'USB trigger code',
+        ),
         fieldLabel: 'Code',
         actionLabel: 'Save',
         initialValue: current,
@@ -405,13 +425,13 @@ class _DialShortcutTile extends StatelessWidget {
       }
     }
     final subtitle = mode == 'payload'
-        ? (selectedPayload?.name ?? 'Select a payload')
-        : 'Last executed script';
+        ? (selectedPayload?.name ?? uiText(context, 'Select a payload'))
+        : uiText(context, 'Last executed script');
 
     return ExpansionTile(
-      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      title: Text('*#*#${binding.code}#*#*'),
+      tilePadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      childrenPadding: EdgeInsets.fromLTRB(16, 10, 16, 12),
+      title: Text(uiText(context, '*#*#${binding.code}#*#*')),
       subtitle: Tooltip(
         message: subtitle,
         excludeFromSemantics: true,
@@ -425,13 +445,19 @@ class _DialShortcutTile extends StatelessWidget {
         DropdownButtonFormField<String>(
           initialValue: mode,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Target',
+          decoration: InputDecoration(
+            labelText: uiText(context, 'Target'),
             border: OutlineInputBorder(),
           ),
-          items: const [
-            DropdownMenuItem(value: 'last', child: Text('Last executed')),
-            DropdownMenuItem(value: 'payload', child: Text('Selected payload')),
+          items: [
+            DropdownMenuItem(
+              value: 'last',
+              child: Text(uiText(context, 'Last executed')),
+            ),
+            DropdownMenuItem(
+              value: 'payload',
+              child: Text(uiText(context, 'Selected payload')),
+            ),
           ],
           onChanged: (value) {
             if (value == null) return;
@@ -446,7 +472,7 @@ class _DialShortcutTile extends StatelessWidget {
           },
         ),
         if (mode == 'payload') ...[
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           PayloadPicker(
             payloads: payloads,
             selected: selectedPayload,
@@ -460,9 +486,9 @@ class _DialShortcutTile extends StatelessWidget {
           ),
           if (payloads.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: EdgeInsets.only(top: 6),
               child: Text(
-                'No payloads available to bind.',
+                uiText(context, 'No payloads available to bind.'),
                 style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
               ),
             ),
@@ -497,16 +523,16 @@ class _ExecuteSelectedPayloadBinding extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Payload executed by this hotkey',
+            uiText(context, 'Payload executed by this hotkey'),
             style: Theme.of(context).textTheme.labelMedium
                 ?.copyWith(color: cs.onSurfaceVariant),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           PayloadPicker(
             payloads: payloads,
             selected: selected,
@@ -514,17 +540,20 @@ class _ExecuteSelectedPayloadBinding extends StatelessWidget {
           ),
           if (payloadId.isNotEmpty && selected == null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: EdgeInsets.only(top: 6),
               child: Text(
-                'The assigned payload no longer exists. Choose another.',
+                uiText(
+                  context,
+                  'The assigned payload no longer exists. Choose another.',
+                ),
                 style: TextStyle(fontSize: 12, color: cs.error),
               ),
             ),
           if (payloads.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: EdgeInsets.only(top: 6),
               child: Text(
-                'No payloads available to bind.',
+                uiText(context, 'No payloads available to bind.'),
                 style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
               ),
             ),
@@ -543,8 +572,8 @@ class _PresetTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListTile(
-      leading: const Icon(Icons.code),
-      title: Text('Preset ${index + 1}'),
+      leading: Icon(Icons.code),
+      title: Text(uiText(context, 'Preset ${index + 1}')),
       subtitle: DuckyScriptText(preset, maxLines: 2, fontSize: 12),
       trailing: PopupMenuButton<String>(
         onSelected: (v) async {
@@ -555,9 +584,9 @@ class _PresetTile extends ConsumerWidget {
             case 'delete':
               final ok = await showConfirmDialog(
                 context,
-                title: 'Delete preset',
-                message: 'Delete preset ${index + 1}?',
-                confirmLabel: 'Delete',
+                title: uiText(context, 'Delete preset'),
+                message: uiText(context, 'Delete preset ${index + 1}?'),
+                confirmLabel: uiText(context, 'Delete'),
                 dangerous: true,
               );
               if (!ok) return;
@@ -567,9 +596,12 @@ class _PresetTile extends ConsumerWidget {
               return;
           }
         },
-        itemBuilder: (context) => const [
-          PopupMenuItem(value: 'edit', child: Text('Edit')),
-          PopupMenuItem(value: 'delete', child: Text('Delete')),
+        itemBuilder: (context) => [
+          PopupMenuItem(value: 'edit', child: Text(uiText(context, 'Edit'))),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(uiText(context, 'Delete')),
+          ),
         ],
       ),
       onTap: () => _edit(context, ref),
@@ -580,7 +612,7 @@ class _PresetTile extends ConsumerWidget {
     final res = await showConfigurationPage<String>(
       context,
       (_) => TextConfigurationPage(
-        title: 'Edit preset ${index + 1}',
+        title: uiText(context, 'Edit preset ${index + 1}'),
         fieldLabel: 'Command',
         highlightScript: true,
         actionLabel: 'Save',
@@ -615,10 +647,10 @@ class _HotkeyTile extends ConsumerWidget {
   final Map<String, String> allHotkeys;
   final Map<String, String> actionTitles;
 
-  static const String _none = '—';
+  static String _none = '—';
 
   List<_HotkeyOption> _options() {
-    return const [
+    return [
       _HotkeyOption('—', 'None', 'Disable this hotkey'),
       _HotkeyOption('Volume Up (double-tap)', 'Volume Up', 'Double-tap'),
       _HotkeyOption('Volume Up (triple-tap)', 'Volume Up', 'Triple-tap'),
@@ -656,7 +688,7 @@ class _HotkeyTile extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Container(
                 width: 44,
                 height: 4,
@@ -665,11 +697,11 @@ class _HotkeyTile extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               ListTile(
-                title: Text(title),
+                title: Text(uiText(context, title)),
                 subtitle: Text(
-                  'Select a gesture',
+                  uiText(context, 'Select a gesture'),
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
               ),
@@ -677,16 +709,16 @@ class _HotkeyTile extends ConsumerWidget {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: opts.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, __) => Divider(height: 1),
                   itemBuilder: (context, i) {
                     final o = opts[i];
                     final selected = o.value == groupValue;
                     final usedBy = _usedByOtherAction(o.value);
                     final disabled =
                         usedBy != null && !selected && o.value != _none;
-                    final extra = usedBy == null
-                        ? ''
-                        : ' (Assigned to ${actionTitles[usedBy] ?? usedBy})';
+                    final assignedTo = usedBy == null
+                        ? null
+                        : '${uiText(context, 'Assigned to')} ${uiText(context, actionTitles[usedBy] ?? usedBy)}';
 
                     return ListTile(
                       enabled: !disabled,
@@ -697,10 +729,14 @@ class _HotkeyTile extends ConsumerWidget {
                             ? null
                             : (v) => Navigator.of(context).pop(v),
                       ),
-                      title: Text(o.title),
-                      subtitle: Text('${o.subtitle}$extra'),
+                      title: Text(uiText(context, o.title)),
+                      subtitle: Text(
+                        assignedTo == null
+                            ? uiText(context, o.subtitle)
+                            : '${uiText(context, o.subtitle)} ($assignedTo)',
+                      ),
                       trailing: selected
-                          ? const Icon(Icons.check)
+                          ? Icon(Icons.check)
                           : (disabled
                                 ? Icon(Icons.lock, color: cs.onSurfaceVariant)
                                 : null),
@@ -711,7 +747,7 @@ class _HotkeyTile extends ConsumerWidget {
                   },
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
             ],
           ),
         );
@@ -723,10 +759,10 @@ class _HotkeyTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final binding = allHotkeys[action] ?? _none;
     return ListTile(
-      leading: const Icon(Icons.keyboard),
-      title: Text(title),
+      leading: Icon(Icons.keyboard),
+      title: Text(uiText(context, title)),
       subtitle: Text(binding.trim().isEmpty ? _none : binding),
-      trailing: const Icon(Icons.edit),
+      trailing: Icon(Icons.edit),
       onTap: () async {
         final picked = await _pickBinding(context, binding);
         if (picked == null) return;
@@ -741,9 +777,12 @@ class _HotkeyTile extends ConsumerWidget {
 
         if (stored != normalized && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'This gesture is already assigned to another action.',
+                uiText(
+                  context,
+                  'This gesture is already assigned to another action.',
+                ),
               ),
               duration: Duration(seconds: 2),
             ),
@@ -763,7 +802,11 @@ Future<void> _applyAdvancedSetting(
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not apply the change. Try again.')),
+        SnackBar(
+          content: Text(
+            uiText(context, 'Could not apply the change. Try again.'),
+          ),
+        ),
       );
     }
   }
